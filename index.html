@@ -409,10 +409,20 @@
                     <select id="filterPayment" onchange="renderApp()" class="p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700">
                         <option value="all">كل طرق الدفع</option>
                     </select>
-                    <!-- فلتر التاريخ -->
-                    <div class="flex items-center gap-1">
-                        <input type="date" id="filterDateFrom" onchange="renderApp()" title="من تاريخ" class="w-1/2 p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600">
-                        <input type="date" id="filterDateTo" onchange="renderApp()" title="إلى تاريخ" class="w-1/2 p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600">
+                    <!-- فلتر التاريخ (من وإلى مع تسمية واضحة للهواتف) -->
+                    <div class="grid grid-cols-2 gap-1.5 sm:col-span-2 lg:col-span-1">
+                        <label class="flex flex-col bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 cursor-pointer focus-within:ring-2 focus-within:ring-emerald-500">
+                            <span class="text-[10px] font-bold text-slate-400 flex items-center gap-1">
+                                <i class="fa-regular fa-calendar text-emerald-600"></i> من تاريخ
+                            </span>
+                            <input type="date" id="filterDateFrom" onchange="renderApp()" class="w-full bg-transparent text-xs font-semibold text-slate-700 focus:outline-none mt-0.5">
+                        </label>
+                        <label class="flex flex-col bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 cursor-pointer focus-within:ring-2 focus-within:ring-emerald-500">
+                            <span class="text-[10px] font-bold text-slate-400 flex items-center gap-1">
+                                <i class="fa-regular fa-calendar-check text-emerald-600"></i> إلى تاريخ
+                            </span>
+                            <input type="date" id="filterDateTo" onchange="renderApp()" class="w-full bg-transparent text-xs font-semibold text-slate-700 focus:outline-none mt-0.5">
+                        </label>
                     </div>
                 </div>
             </div>
