@@ -209,7 +209,7 @@
             </div>
         </section>
 
-        <!-- 2. قسم الإدخال الذكي (نصي + صوتي + استكمال البيانات الناقصة) -->
+        <!-- 2. قسم الإدخال الذكي (نصي + صوتي + مراجعة واعتماد) -->
         <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
@@ -218,7 +218,7 @@
                     </span>
                     <div>
                         <h3 class="text-base font-bold text-slate-800">تسجيل عملية جديدة (بالكتابة الطبيعية أو الصوت)</h3>
-                        <p class="text-xs text-slate-500">اكتب أو تحدث بشكل طبيعي، وسأستخرج التفاصيل وأسألك عن الناقص</p>
+                        <p class="text-xs text-slate-500">اكتب أو تحدث بشكل طبيعي، ثم راجع البيانات وعدّلها قبل الاعتماد</p>
                     </div>
                 </div>
                 <button type="button" onclick="toggleManualForm()" class="text-xs font-bold text-slate-600 hover:text-emerald-700 bg-slate-100 hover:bg-emerald-50 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
@@ -231,7 +231,7 @@
             <div class="flex flex-col sm:flex-row gap-2.5">
                 <div class="relative flex-1">
                     <input type="text" id="smartInput" 
-                        onkeydown="if(event.key === 'Enter') processSmartInput()"
+                        onkeydown="if(event.key === 'Enter') processSmartInput(false)"
                         placeholder="مثال: صرفت النهاردة 40 جنيه فطار إنستا باي، أو جالي 1500 جنيه شغل خارجي..." 
                         class="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
                     <!-- زر الإدخال الصوتي -->
@@ -240,7 +240,7 @@
                         <i class="fa-solid fa-microphone"></i>
                     </button>
                 </div>
-                <button type="button" onclick="processSmartInput()" 
+                <button type="button" onclick="processSmartInput(false)" 
                     class="px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2 shrink-0">
                     <i class="fa-solid fa-magnifying-glass-chart"></i>
                     <span>تحليل ومراجعة</span>
@@ -264,7 +264,7 @@
                         </span>
                         <div>
                             <h4 class="text-sm font-extrabold text-emerald-950">مراجعة العملية قبل التسجيل</h4>
-                            <p id="reviewRawText" class="text-xs text-emerald-800">راجع البيانات المستخرجة وعدّل أي حقل إذا لزم الأمر ثم اضغط اعتماد</p>
+                            <p id="reviewRawText" class="text-xs text-emerald-800">راجع البيانات المستخرجة وعدّل ما يلزم ثم اضغط اعتماد</p>
                         </div>
                     </div>
                     <span id="reviewMissingBadge" class="hidden bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-full">
@@ -328,7 +328,7 @@
                 </div>
             </div>
 
-            <!-- النموذج اليدوي السريع (مخفي افتراضياً ويمكن فتحه في أي وقت) -->
+            <!-- النموذج اليدوي السريع -->
             <form id="manualEntryForm" onsubmit="handleManualSubmit(event)" class="hidden pt-3 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">النوع</label>
@@ -695,6 +695,13 @@
             ACTIVE_CURRENCY: 'smart_finance_currency_v2'
         };
 
+        const LEGACY_KEYS_V1 = {
+            TRANSACTIONS: 'smart_finance_transactions_v1',
+            CATEGORIES: 'smart_finance_categories_v1',
+            PAYMENTS: 'smart_finance_payments_v1',
+            ACTIVE_CURRENCY: 'smart_finance_currency_v1'
+        };
+
         const DEFAULT_CATEGORIES = [
             'مصروف البيت',
             'استثمار وادخار',
@@ -716,7 +723,7 @@
             'غير محدد'
         ];
 
-        // بيانات تجريبية اختيارية (لا تُحمّل تلقائياً إلا إذا طلبها المستخدم من الإعدادات)
+        // بيانات تجريبية اختيارية
         const DEMO_TRANSACTIONS = [
             { id: 'tx_1', date: '2026-11-29', type: 'opening', desc: 'رصيد افتتاحي', category: '-', payment: 'غير محدد', amount: 6000, currency: 'EGP' },
             { id: 'tx_2', date: '2026-11-29', type: 'income', desc: 'شغل خارجي', category: 'عمل إضافي', payment: 'غير محدد', amount: 1500, currency: 'EGP' },
@@ -732,8 +739,7 @@
             transactions: [],
             categories: [],
             payments: [],
-            activeCurrency: 'EGP',
-            lastAddedTxId: null
+            activeCurrency: 'EGP'
         };
 
         let charts = {
@@ -743,13 +749,43 @@
             daily: null
         };
 
-        // تحميل البيانات من localStorage (تبدأ فارغة 0 لأي جهاز جديد)
+        // تحميل البيانات مع استعادة تلقائية لأي بيانات محفوظة من الإصدار السابق v1
         function loadState() {
             try {
-                const savedTx = localStorage.getItem(STORAGE_KEYS.TRANSACTIONS);
-                const savedCats = localStorage.getItem(STORAGE_KEYS.CATEGORIES);
-                const savedPays = localStorage.getItem(STORAGE_KEYS.PAYMENTS);
-                const savedCurr = localStorage.getItem(STORAGE_KEYS.ACTIVE_CURRENCY);
+                let savedTx = localStorage.getItem(STORAGE_KEYS.TRANSACTIONS);
+                let savedCats = localStorage.getItem(STORAGE_KEYS.CATEGORIES);
+                let savedPays = localStorage.getItem(STORAGE_KEYS.PAYMENTS);
+                let savedCurr = localStorage.getItem(STORAGE_KEYS.ACTIVE_CURRENCY);
+
+                // استعادة تلقائية لبيانات المستخدم السابقة من v1 إن وجدت
+                if (!savedTx) {
+                    const legacyTx = localStorage.getItem(LEGACY_KEYS_V1.TRANSACTIONS);
+                    if (legacyTx) {
+                        savedTx = legacyTx;
+                        localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, legacyTx);
+                    }
+                }
+                if (!savedCats) {
+                    const legacyCats = localStorage.getItem(LEGACY_KEYS_V1.CATEGORIES);
+                    if (legacyCats) {
+                        savedCats = legacyCats;
+                        localStorage.setItem(STORAGE_KEYS.CATEGORIES, legacyCats);
+                    }
+                }
+                if (!savedPays) {
+                    const legacyPays = localStorage.getItem(LEGACY_KEYS_V1.PAYMENTS);
+                    if (legacyPays) {
+                        savedPays = legacyPays;
+                        localStorage.setItem(STORAGE_KEYS.PAYMENTS, legacyPays);
+                    }
+                }
+                if (!savedCurr) {
+                    const legacyCurr = localStorage.getItem(LEGACY_KEYS_V1.ACTIVE_CURRENCY);
+                    if (legacyCurr) {
+                        savedCurr = legacyCurr;
+                        localStorage.setItem(STORAGE_KEYS.ACTIVE_CURRENCY, legacyCurr);
+                    }
+                }
 
                 state.transactions = savedTx ? JSON.parse(savedTx) : [];
                 state.categories = savedCats ? JSON.parse(savedCats) : [...DEFAULT_CATEGORIES];
@@ -831,7 +867,7 @@
             else if (/يورو|eur|€/i.test(lower)) currency = 'EUR';
             else if (/جنيه|egp|ج\.م/i.test(lower)) currency = 'EGP';
 
-            // 3. تحديد النوع (رصيد بداية / دخل / استثمار / مصروف)
+            // 3. تحديد النوع
             let type = 'expense';
             if (/رصيد بداية|رصيد افتتاحي|بدأت ب|رصيد البداية/i.test(lower)) {
                 type = 'opening';
@@ -959,7 +995,6 @@
                 ? `النص الملتقط صوتياً: "${rawText}" — راجعه وعدّل ما يلزم قبل الاعتماد`
                 : `تم تحليل النص: "${rawText}" — راجع البيانات قبل الاعتماد`;
 
-            // إبراز التنبيه في حال وجود نقص في المبلغ أو طريقة الدفع
             const hasMissing = !parsed.amount || (parsed.payment === 'غير محدد' && parsed.type !== 'opening');
             if (hasMissing) {
                 missingBadge.classList.remove('hidden');
@@ -967,7 +1002,6 @@
                 missingBadge.classList.add('hidden');
             }
 
-            // تمييز حقل طريقة الدفع بلون تنبيهي خفيف إذا كان غير محدد
             const paySelect = document.getElementById('reviewPayment');
             if (parsed.payment === 'غير محدد' && parsed.type !== 'opening') {
                 paySelect.classList.add('border-amber-400', 'bg-amber-50');
@@ -1029,7 +1063,6 @@
             };
 
             state.transactions.push(newTx);
-            state.lastAddedTxId = newTx.id;
             if (newTx.currency !== state.activeCurrency) {
                 state.activeCurrency = newTx.currency;
             }
@@ -1102,6 +1135,20 @@
             };
 
             recognition.onend = () => {
+                isRecording = false;
+                voiceBtn.classList.remove('recording-pulse');
+                smartInput.placeholder = 'مثال: صرفت النهاردة 40 جنيه فطار إنستا باي...';
+                if (smartInput.value.trim()) {
+                    processSmartInput(true);
+                }
+            };
+
+            recognition.start();
+        }
+
+        // ==========================================
+        // 5. النموذج اليدوي والتعديل السريع والعرض
+        // ==========================================
         function toggleCategoryField(typeSelectId, catSelectId) {
             const typeVal = document.getElementById(typeSelectId).value;
             const catEl = document.getElementById(catSelectId);
