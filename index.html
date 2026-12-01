@@ -332,7 +332,7 @@
             <form id="manualEntryForm" onsubmit="handleManualSubmit(event)" class="hidden pt-3 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">النوع</label>
-                    <select id="manualType" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                    <select id="manualType" onchange="toggleCategoryField('manualType', 'manualCategory')" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
                         <option value="expense">مصروف استهلاكي</option>
                         <option value="investment">استثمار وادخار</option>
                         <option value="income">دخل إضافي</option>
@@ -530,7 +530,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">النوع</label>
-                        <select id="editType" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                        <select id="editType" onchange="toggleCategoryField('editType', 'editCategory')" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
                             <option value="expense">مصروف استهلاكي</option>
                             <option value="investment">استثمار وادخار</option>
                             <option value="income">دخل إضافي</option>
@@ -900,6 +900,33 @@
                     'مايو': '05', 'يونيو': '06', 'يوليو': '07', 'أغسطس': '08', 'اغسطس': '08',
                     'سبتمبر': '09', 'أكتوبر': '10', 'اكتوبر': '10', 'نوفمبر': '11', 'ديسمبر': '12'
                 };
+                const monthNamesPattern = Object.keys(monthsMap).join('|');
+                const dateRegex = new RegExp(`(\\d{1,2})\\s*(${monthNamesPattern})(?:\\s*(\\d{4}))?`, 'i');
+                const dateMatch = text.match(dateRegex);
+                if (dateMatch) {
+                    const dayStr = dateMatch[1].padStart(2, '0');
+                    const monthStr = monthsMap[dateMatch[2]];
+                    const yearStr = dateMatch[3] || String(new Date().getFullYear());
+                    date = `${yearStr}-${monthStr}-${dayStr}`;
+                }
+            }
+
+            // 7. توليد وصف مختصر ونظيف
+            let desc = text
+                .replace(/^(صرفت|دفعت|حولت|اشتريت|جالي|استلمت|قبضت|استثمرت|ادخرت)\s*/i, '')
+                .replace(/(\d+(?:\.\d+)?)\s*(جنيه|egp|ج\.م|دولار|usd|\$|ريال|sar|درهم|aed|يورو|eur|€)?/gi, '')
+                .replace(/(النهاردة|النهارده|اليوم|امبارح|أمس|أول امبارح|اول امبارح)/gi, '')
+                .replace(/(انستا باي|إنستا باي|انستا|إنستا|instapay|فيزا|visa|كاش|نقدي|فودافون كاش|محفظة إلكترونية|تحويل بنكي)/gi, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            if (!desc || desc.length < 2) {
+                desc = type === 'opening' ? 'رصيد افتتاحي' : (category !== '-' ? category : 'عملية مالية');
+            }
+
+            return { type, amount, currency, category, payment, date, desc };
+        }
+
         function processSmartInput(isFromVoice = false) {
             const input = document.getElementById('smartInput');
             const raw = input.value.trim();
@@ -1075,20 +1102,19 @@
             };
 
             recognition.onend = () => {
-                isRecording = false;
-                voiceBtn.classList.remove('recording-pulse');
-                smartInput.placeholder = 'مثال: صرفت النهاردة 40 جنيه فطار إنستا باي...';
-                if (smartInput.value.trim().length > 1) {
-                    processSmartInput(true);
-                }
-            };
-
-            recognition.start();
+        function toggleCategoryField(typeSelectId, catSelectId) {
+            const typeVal = document.getElementById(typeSelectId).value;
+            const catEl = document.getElementById(catSelectId);
+            if (!catEl) return;
+            if (typeVal === 'opening') {
+                catEl.disabled = true;
+                catEl.classList.add('opacity-50');
+            } else {
+                catEl.disabled = false;
+                catEl.classList.remove('opacity-50');
+            }
         }
 
-        // ==========================================
-        // 5. النموذج اليدوي، التعديل السريع، والعرض
-        // ==========================================
         function toggleManualForm() {
             const form = document.getElementById('manualEntryForm');
             const label = document.getElementById('manualToggleText');
@@ -1097,6 +1123,7 @@
                 form.classList.remove('hidden');
                 label.textContent = 'إخفاء النموذج اليدوي';
                 document.getElementById('manualDate').value = getLocalDateStr(0);
+                toggleCategoryField('manualType', 'manualCategory');
             } else {
                 form.classList.add('hidden');
                 label.textContent = 'إظهار النموذج اليدوي';
@@ -1148,6 +1175,7 @@
             document.getElementById('editAmount').value = tx.amount;
             document.getElementById('editCurrency').value = tx.currency;
             document.getElementById('editDesc').value = tx.desc;
+            toggleCategoryField('editType', 'editCategory');
 
             document.getElementById('editModal').classList.remove('hidden');
         }
@@ -1721,6 +1749,8 @@
                     }
                 } catch (err) {
                     showToast('حدث خطأ أثناء قراءة الملف', 'error');
+                } finally {
+                    event.target.value = '';
                 }
             };
             reader.readAsText(file);
