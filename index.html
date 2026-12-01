@@ -120,7 +120,7 @@
                 <!-- زر النسخ الاحتياطي والتصدير -->
                 <button onclick="openBackupModal()" title="تصدير واستيراد البيانات" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5 text-sm font-semibold">
                     <i class="fa-solid fa-cloud-arrow-down"></i>
-                    <span class="hidden md:inline">نسخ احتياطي</span>
+                    <span class="hidden md:inline">البيانات</span>
                 </button>
             </div>
         </div>
@@ -152,7 +152,7 @@
                     </div>
                 </div>
                 <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
-                    <span>المتاح - إجمالي الخارج</span>
+                    <span>إجمالي الخارج: <strong id="kpiTotalOutflow" class="text-white">0</strong></span>
                     <span id="kpiRemainingPercent" class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold">0%</span>
                 </div>
             </div>
@@ -203,7 +203,7 @@
                     </div>
                 </div>
                 <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                    <span>إجمالي الخارج: <strong id="kpiTotalOutflow" class="text-slate-700">0</strong></span>
+                    <span>نسبة الاستثمار من المتاح</span>
                     <span id="kpiInvestPercent" class="bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full font-bold">0%</span>
                 </div>
             </div>
@@ -250,9 +250,9 @@
             <!-- أمثلة سريعة قابلة للنقر -->
             <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
                 <span>أمثلة سريعة:</span>
+                <button type="button" onclick="fillExample('رصيد بداية 6000 جنيه')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">رصيد بداية 6000 جنيه</button>
                 <button type="button" onclick="fillExample('صرفت النهاردة 50 جنيه مواصلات فيزا')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">صرفت 50 جنيه مواصلات فيزا</button>
                 <button type="button" onclick="fillExample('استثمرت 500 جنيه على ثاندر إنستا باي')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">استثمرت 500 جنيه ثاندر</button>
-                <button type="button" onclick="fillExample('جالي مكافأة 2000 جنيه كاش')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">جالي مكافأة 2000 جنيه</button>
             </div>
 
             <!-- بطاقة الاستكمال التفاعلي للبيانات الناقصة (تظهر تلقائياً عند وجود نقص في آخر عملية) -->
@@ -307,7 +307,7 @@
             </form>
         </section>
 
-        <!-- 3. الإحصائيات والرسوم البيانية التفاعلية (مع عرض الأرقام والنسب مباشرة) -->
+        <!-- 3. الإحصائيات والرسوم البيانية التفاعلية -->
         <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- الرسم البياني 1: توزيع الخارج من الرصيد حسب الفئة -->
             <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col">
@@ -322,7 +322,6 @@
                     <div class="relative h-[210px] flex items-center justify-center">
                         <canvas id="categoryChart"></canvas>
                     </div>
-                    <!-- قائمة تفصيلية واضحة بالأرقام والنسب بجانب الرسم لتوضيح الفئات الصغيرة -->
                     <div id="categoryLegendList" class="space-y-2 max-h-[210px] overflow-y-auto pr-1"></div>
                 </div>
             </div>
@@ -344,7 +343,7 @@
                 </div>
             </div>
 
-            <!-- الرسم البياني 3: التوزيع حسب طريقة الدفع (شريطي أفقي مع الرقم والنسبة) -->
+            <!-- الرسم البياني 3: التوزيع حسب طريقة الدفع -->
             <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
@@ -358,7 +357,7 @@
                 </div>
             </div>
 
-            <!-- الرسم البياني 4: التدفق اليومي (وارد مقابل خارج مع الأرقام فوق الأعمدة) -->
+            <!-- الرسم البياني 4: التدفق اليومي -->
             <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
@@ -441,7 +440,7 @@
             <!-- حالة عدم وجود نتائج -->
             <div id="emptyTableState" class="hidden py-12 text-center text-slate-400">
                 <i class="fa-solid fa-folder-open text-4xl mb-2 opacity-50"></i>
-                <p class="text-sm font-semibold">لا توجد عمليات مطابقة لمعايير البحث الحالية</p>
+                <p class="text-sm font-semibold">لا توجد عمليات مسجلة حالياً — ابدأ بتسجيل أول عملية من الأعلى</p>
             </div>
         </section>
     </main>
@@ -552,13 +551,13 @@
         </div>
     </div>
 
-    <!-- نافذة النسخ الاحتياطي والتصدير (Backup Modal) -->
+    <!-- نافذة النسخ الاحتياطي وإدارة البيانات (Backup Modal) -->
     <div id="backupModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
                     <i class="fa-solid fa-database text-emerald-600"></i>
-                    النسخ الاحتياطي وإدارة البيانات
+                    إدارة البيانات والنسخ الاحتياطي
                 </h3>
                 <button onclick="closeBackupModal()" class="text-slate-400 hover:text-slate-700">
                     <i class="fa-solid fa-xmark text-lg"></i>
@@ -566,7 +565,7 @@
             </div>
             
             <p class="text-xs text-slate-500 leading-relaxed">
-                يتم حفظ جميع بياناتك تلقائياً في متصفحك لضمان الخصوصية الكاملة. يمكنك تصدير نسخة احتياطية أو استعادتها في أي وقت.
+                يتم حفظ بياناتك محلياً على هذا الجهاز فقط لضمان الخصوصية الكاملة. يمكنك تصدير نسخة احتياطية لنقلها لهاتف آخر أو تصفير السجل.
             </p>
 
             <div class="grid grid-cols-2 gap-3">
@@ -585,16 +584,18 @@
                 <input type="file" id="importJsonFile" accept=".json" onchange="importDataJSON(event)" class="w-full text-xs text-slate-600 file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
             </div>
 
-            <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-                <button onclick="resetToDefaultSeed()" class="text-xs text-rose-600 hover:text-rose-800 font-bold flex items-center gap-1">
-                    <i class="fa-solid fa-rotate-right"></i> استعادة البيانات الافتراضية
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <button onclick="clearAllData()" class="text-xs text-rose-600 hover:text-rose-800 font-bold flex items-center gap-1 bg-rose-50 px-3 py-2 rounded-xl">
+                    <i class="fa-solid fa-trash"></i> تصفير السجل (مسح الكل)
                 </button>
-                <button onclick="closeBackupModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">إغلاق</button>
+                <button onclick="loadDemoData()" class="text-xs text-slate-600 hover:text-slate-800 font-bold flex items-center gap-1 bg-slate-100 px-3 py-2 rounded-xl">
+                    <i class="fa-solid fa-flask"></i> تحميل بيانات تجريبية
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- نافذة تأكيد مخصصة (بديل آمن لـ confirm) -->
+    <!-- نافذة تأكيد مخصصة -->
     <div id="confirmModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-center">
             <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl">
@@ -617,13 +618,13 @@
 
     <script>
         // ==========================================
-        // 1. التهيئة والبيانات الافتراضية (Seed Data)
+        // 1. التهيئة والبيانات الافتراضية
         // ==========================================
         const STORAGE_KEYS = {
-            TRANSACTIONS: 'smart_finance_transactions_v1',
-            CATEGORIES: 'smart_finance_categories_v1',
-            PAYMENTS: 'smart_finance_payments_v1',
-            ACTIVE_CURRENCY: 'smart_finance_currency_v1'
+            TRANSACTIONS: 'smart_finance_transactions_v2',
+            CATEGORIES: 'smart_finance_categories_v2',
+            PAYMENTS: 'smart_finance_payments_v2',
+            ACTIVE_CURRENCY: 'smart_finance_currency_v2'
         };
 
         const DEFAULT_CATEGORIES = [
@@ -647,8 +648,8 @@
             'غير محدد'
         ];
 
-        // السجل المبدئي المكون من 8 عمليات المسجلة في المحادثة
-        const INITIAL_SEED_TRANSACTIONS = [
+        // بيانات تجريبية اختيارية (لا تُحمّل تلقائياً إلا إذا طلبها المستخدم من الإعدادات)
+        const DEMO_TRANSACTIONS = [
             { id: 'tx_1', date: '2026-11-29', type: 'opening', desc: 'رصيد افتتاحي', category: '-', payment: 'غير محدد', amount: 6000, currency: 'EGP' },
             { id: 'tx_2', date: '2026-11-29', type: 'income', desc: 'شغل خارجي', category: 'عمل إضافي', payment: 'غير محدد', amount: 1500, currency: 'EGP' },
             { id: 'tx_3', date: '2026-11-29', type: 'expense', desc: 'كارتة للانتقال للعمل (ذهاب وعودة)', category: 'مواصلات', payment: 'فيزا', amount: 50, currency: 'EGP' },
@@ -674,7 +675,7 @@
             daily: null
         };
 
-        // تحميل البيانات من localStorage عند بدء التشغيل
+        // تحميل البيانات من localStorage (تبدأ فارغة 0 لأي جهاز جديد)
         function loadState() {
             try {
                 const savedTx = localStorage.getItem(STORAGE_KEYS.TRANSACTIONS);
@@ -682,17 +683,13 @@
                 const savedPays = localStorage.getItem(STORAGE_KEYS.PAYMENTS);
                 const savedCurr = localStorage.getItem(STORAGE_KEYS.ACTIVE_CURRENCY);
 
-                state.transactions = savedTx ? JSON.parse(savedTx) : [...INITIAL_SEED_TRANSACTIONS];
+                state.transactions = savedTx ? JSON.parse(savedTx) : [];
                 state.categories = savedCats ? JSON.parse(savedCats) : [...DEFAULT_CATEGORIES];
                 state.payments = savedPays ? JSON.parse(savedPays) : [...DEFAULT_PAYMENTS];
                 state.activeCurrency = savedCurr || 'EGP';
-
-                if (!savedTx) {
-                    saveState();
-                }
             } catch (e) {
                 console.error('خطأ في قراءة البيانات المحلية:', e);
-                state.transactions = [...INITIAL_SEED_TRANSACTIONS];
+                state.transactions = [];
                 state.categories = [...DEFAULT_CATEGORIES];
                 state.payments = [...DEFAULT_PAYMENTS];
             }
@@ -969,7 +966,7 @@
         function toggleVoiceRecognition() {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!SpeechRecognition) {
-                showToast('متصفحك لا يدعم الإدخال الصوتي المباشر، جرب Chrome أو Edge', 'error');
+                showToast('متصفحك لا يدعم الإدخال الصوتي المباشر، جرب Chrome أو Safari', 'error');
                 return;
             }
 
@@ -1174,12 +1171,12 @@
 
             // تحديث بطاقات KPI
             document.getElementById('kpiRemaining').textContent = `${formatNumber(remaining)} ${curr}`;
+            document.getElementById('kpiTotalOutflow').textContent = `${formatNumber(totalOutflow)} ${curr}`;
             document.getElementById('kpiTotalAvailable').textContent = `${formatNumber(totalAvailable)} ${curr}`;
             document.getElementById('kpiStartBalance').textContent = formatNumber(startBalance);
             document.getElementById('kpiExtraIncome').textContent = formatNumber(extraIncome);
             document.getElementById('kpiExpenses').textContent = `${formatNumber(expenses)} ${curr}`;
             document.getElementById('kpiInvestments').textContent = `${formatNumber(investments)} ${curr}`;
-            document.getElementById('kpiTotalOutflow').textContent = `${formatNumber(totalOutflow)} ${curr}`;
 
             const remPct = totalAvailable > 0 ? ((remaining / totalAvailable) * 100).toFixed(1) : '0.0';
             const expPct = totalAvailable > 0 ? ((expenses / totalAvailable) * 100).toFixed(1) : '0.0';
@@ -1187,7 +1184,7 @@
 
             document.getElementById('kpiRemainingPercent').textContent = `${remPct}% متبقي`;
             document.getElementById('kpiExpensesPercent').textContent = `${expPct}%`;
-            document.getElementById('kpiInvestPercent').textContent = `${invPct}% من المتاح`;
+            document.getElementById('kpiInvestPercent').textContent = `${invPct}%`;
 
             // تحديث شريط العملات الأخرى إن وجدت
             const otherCurrencies = [...new Set(state.transactions.map(t => t.currency))].filter(c => c !== curr);
@@ -1283,14 +1280,14 @@
         }
 
         // ==========================================
-        // 6. الرسوم البيانية (Chart.js + DataLabels)
+        // 6. الرسوم البيانية (Chart.js)
         // ==========================================
         function renderCharts(currTxs, curr) {
             Chart.defaults.font.family = 'Cairo, sans-serif';
             const outflows = currTxs.filter(t => t.type === 'expense' || t.type === 'investment');
             const totalOutflow = outflows.reduce((sum, t) => sum + t.amount, 0);
 
-            // 1. توزيع الخارج حسب الفئة (Doughnut + نسب مئوية داخل الشرائح + بطاقات تفصيلية بالأرقام)
+            // 1. توزيع الخارج حسب الفئة
             const catMap = {};
             outflows.forEach(t => {
                 catMap[t.category] = (catMap[t.category] || 0) + t.amount;
@@ -1300,7 +1297,6 @@
             const catData = catEntries.map(e => e[1]);
             const catColors = ['#f43f5e', '#6366f1', '#10b981', '#f59e0b', '#06b6d4', '#8b5cf6', '#ec4899'];
 
-            // تحديث البطاقات التوضيحية بجانب الرسم لعرض المبالغ والنسب بدقة حتى للشرائح الصغيرة
             const catLegendEl = document.getElementById('categoryLegendList');
             if (catLegendEl) {
                 catLegendEl.innerHTML = '';
@@ -1480,7 +1476,7 @@
             charts.daily = new Chart(document.getElementById('dailyChart'), {
                 type: 'bar',
                 data: {
-                    labels: dates.map(d => d.slice(5)), // عرض الشهر-اليوم
+                    labels: dates.map(d => d.slice(5)),
                     datasets: [
                         {
                             label: 'الوارد (بداية + دخل)',
@@ -1620,7 +1616,6 @@
                 t.amount,
                 t.currency
             ]);
-            // إضافة BOM لدعم اللغة العربية في Excel
             const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
             downloadFile(csvContent, `finance_report_${getLocalDateStr(0)}.csv`, 'text/csv;charset=utf-8;');
             showToast('تم تصدير ملف CSV بنجاح', 'success');
@@ -1663,18 +1658,30 @@
             reader.readAsText(file);
         }
 
-        function resetToDefaultSeed() {
+        function clearAllData() {
             closeBackupModal();
             openConfirmModal(
-                'استعادة البيانات الافتراضية',
-                'سيتم استبدال السجل الحالي بالعمليات الثمانية الأساسية المسجلة مسبقاً. هل تود المتابعة؟',
+                'تصفير السجل بالكامل',
+                'سيتم حذف جميع العمليات المسجلة على هذا الجهاز ليصبح السجل فارغاً (0). هل أنت متأكد؟',
                 () => {
-                    state.transactions = [...INITIAL_SEED_TRANSACTIONS];
-                    state.categories = [...DEFAULT_CATEGORIES];
-                    state.payments = [...DEFAULT_PAYMENTS];
+                    state.transactions = [];
                     saveState();
                     renderApp();
-                    showToast('تمت استعادة البيانات الافتراضية', 'success');
+                    showToast('تم تصفير السجل بنجاح', 'success');
+                }
+            );
+        }
+
+        function loadDemoData() {
+            closeBackupModal();
+            openConfirmModal(
+                'تحميل بيانات تجريبية',
+                'سيتم استبدال السجل الحالي ببيانات تجريبية للمعاينة. هل تود المتابعة؟',
+                () => {
+                    state.transactions = [...DEMO_TRANSACTIONS];
+                    saveState();
+                    renderApp();
+                    showToast('تم تحميل البيانات التجريبية', 'success');
                 }
             );
         }
