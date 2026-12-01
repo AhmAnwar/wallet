@@ -242,8 +242,8 @@
                 </div>
                 <button type="button" onclick="processSmartInput()" 
                     class="px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2 shrink-0">
-                    <i class="fa-solid fa-paper-plane"></i>
-                    <span>تحليل وتسجيل</span>
+                    <i class="fa-solid fa-magnifying-glass-chart"></i>
+                    <span>تحليل ومراجعة</span>
                 </button>
             </div>
 
@@ -255,19 +255,77 @@
                 <button type="button" onclick="fillExample('استثمرت 500 جنيه على ثاندر إنستا باي')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">استثمرت 500 جنيه ثاندر</button>
             </div>
 
-            <!-- بطاقة الاستكمال التفاعلي للبيانات الناقصة (تظهر تلقائياً عند وجود نقص في آخر عملية) -->
-            <div id="missingPromptCard" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-3 transition-all">
-                <div class="flex items-start justify-between gap-2">
-                    <div class="flex items-center gap-2 text-amber-900">
-                        <i class="fa-solid fa-circle-question text-amber-600 text-lg"></i>
+            <!-- بطاقة مراجعة وتعديل العملية قبل الاعتماد والحفظ -->
+            <div id="reviewDraftCard" class="hidden bg-emerald-50/80 border-2 border-emerald-400 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm transition-all">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 pb-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                            <i class="fa-solid fa-clipboard-check"></i>
+                        </span>
                         <div>
-                            <h4 id="missingPromptTitle" class="text-sm font-bold">استكمال بيانات العملية المسجلة</h4>
-                            <p id="missingPromptSubtitle" class="text-xs text-amber-800">تم تسجيل العملية، اختر البيانات الناقصة لتحديثها فوراً:</p>
+                            <h4 class="text-sm font-extrabold text-emerald-950">مراجعة العملية قبل التسجيل</h4>
+                            <p id="reviewRawText" class="text-xs text-emerald-800">راجع البيانات المستخرجة وعدّل أي حقل إذا لزم الأمر ثم اضغط اعتماد</p>
                         </div>
                     </div>
-                    <button type="button" onclick="dismissMissingPrompt()" class="text-amber-600 hover:text-amber-900 text-xs font-bold px-2 py-1">تخطي ✕</button>
+                    <span id="reviewMissingBadge" class="hidden bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-full">
+                        <i class="fa-solid fa-circle-exclamation ml-1"></i>يرجى استكمال الحقول الناقصة
+                    </span>
                 </div>
-                <div id="missingPromptOptions" class="flex flex-wrap gap-2"></div>
+
+                <!-- حقول التعديل السريع قبل الاعتماد -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">النوع</label>
+                        <select id="reviewType" onchange="onReviewTypeChange()" class="w-full p-2.5 bg-white border border-emerald-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="expense">مصروف استهلاكي</option>
+                            <option value="investment">استثمار وادخار</option>
+                            <option value="income">دخل إضافي</option>
+                            <option value="opening">رصيد بداية</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">المبلغ</label>
+                        <input type="number" step="any" min="0.01" id="reviewAmount" placeholder="0.00" class="w-full p-2.5 bg-white border border-emerald-300 rounded-xl text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">العملة</label>
+                        <select id="reviewCurrency" class="w-full p-2.5 bg-white border border-emerald-300 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="EGP">EGP</option>
+                            <option value="USD">USD</option>
+                            <option value="SAR">SAR</option>
+                            <option value="AED">AED</option>
+                            <option value="EUR">EUR</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الفئة</label>
+                        <select id="reviewCategory" class="w-full p-2.5 bg-white border border-emerald-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">طريقة الدفع</label>
+                        <select id="reviewPayment" class="w-full p-2.5 bg-white border border-emerald-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">التاريخ</label>
+                        <input type="date" id="reviewDate" class="w-full p-2.5 bg-white border border-emerald-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-3 pt-1">
+                    <div class="flex-1">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الوصف</label>
+                        <input type="text" id="reviewDesc" placeholder="وصف العملية..." class="w-full p-2.5 bg-white border border-emerald-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="cancelReviewDraft()" class="px-4 py-2.5 bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-300 rounded-xl text-xs font-bold transition">
+                            <i class="fa-solid fa-xmark ml-1"></i> إلغاء
+                        </button>
+                        <button type="button" onclick="approveAndSaveDraft()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-extrabold shadow-md transition flex items-center gap-2">
+                            <i class="fa-solid fa-check-double"></i>
+                            <span>اعتماد وتسجيل العملية</span>
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <!-- النموذج اليدوي السريع (مخفي افتراضياً ويمكن فتحه في أي وقت) -->
@@ -842,35 +900,7 @@
                     'مايو': '05', 'يونيو': '06', 'يوليو': '07', 'أغسطس': '08', 'اغسطس': '08',
                     'سبتمبر': '09', 'أكتوبر': '10', 'اكتوبر': '10', 'نوفمبر': '11', 'ديسمبر': '12'
                 };
-                const dateRegex = new RegExp(`(\\d{1,2})\\s+(${Object.keys(monthsMap).join('|')})(?:\\s+(\\d{4}))?`);
-                const dMatch = text.match(dateRegex);
-                if (dMatch) {
-                    const day = dMatch[1].padStart(2, '0');
-                    const month = monthsMap[dMatch[2]];
-                    const year = dMatch[3] || new Date().getFullYear();
-                    date = `${year}-${month}-${day}`;
-                }
-            }
-
-            // 7. تنظيف الوصف
-            let desc = text
-                .replace(/^(صرفت|دفعت|حولت|جالي|استلمت|استثمرت)\s*/i, '')
-                .replace(/\d+(?:\.\d+)?\s*(جنيه|دولار|ريال|درهم|يورو|egp|usd|sar)?/gi, '')
-                .replace(/(النهاردة|اليوم|امبارح|أمس|انستا باي|إنستا باي|instapay|فيزا|كاش)/gi, '')
-                .replace(/\s+/g, ' ')
-                .trim();
-
-            if (!desc || desc.length < 2) {
-                if (type === 'opening') desc = 'رصيد افتتاحي';
-                else if (type === 'investment') desc = 'استثمار وادخار';
-                else if (type === 'income') desc = 'دخل إضافي';
-                else desc = category !== 'أخرى' ? category : text;
-            }
-
-            return { amount, currency, type, category, payment, date, desc };
-        }
-
-        function processSmartInput() {
+        function processSmartInput(isFromVoice = false) {
             const input = document.getElementById('smartInput');
             const raw = input.value.trim();
             if (!raw) {
@@ -879,20 +909,96 @@
             }
 
             const parsed = parseNaturalLanguageInput(raw);
-            if (!parsed.amount || parsed.amount <= 0) {
-                showToast('لم أتمكن من تحديد المبلغ، يرجى كتابة الرقم بوضوح (مثال: 50 جنيه)', 'error');
+            openReviewDraft(parsed, raw, isFromVoice);
+        }
+
+        function openReviewDraft(parsed, rawText, isFromVoice = false) {
+            const card = document.getElementById('reviewDraftCard');
+            const rawLabel = document.getElementById('reviewRawText');
+            const missingBadge = document.getElementById('reviewMissingBadge');
+
+            populateSelectOptions('reviewCategory', state.categories, parsed.category === '-' ? 'أخرى' : parsed.category);
+            populateSelectOptions('reviewPayment', state.payments, parsed.payment);
+
+            document.getElementById('reviewType').value = parsed.type;
+            document.getElementById('reviewAmount').value = parsed.amount || '';
+            document.getElementById('reviewCurrency').value = parsed.currency || state.activeCurrency;
+            document.getElementById('reviewDate').value = parsed.date || getLocalDateStr(0);
+            document.getElementById('reviewDesc').value = parsed.desc || '';
+
+            onReviewTypeChange();
+
+            rawLabel.textContent = isFromVoice
+                ? `النص الملتقط صوتياً: "${rawText}" — راجعه وعدّل ما يلزم قبل الاعتماد`
+                : `تم تحليل النص: "${rawText}" — راجع البيانات قبل الاعتماد`;
+
+            // إبراز التنبيه في حال وجود نقص في المبلغ أو طريقة الدفع
+            const hasMissing = !parsed.amount || (parsed.payment === 'غير محدد' && parsed.type !== 'opening');
+            if (hasMissing) {
+                missingBadge.classList.remove('hidden');
+            } else {
+                missingBadge.classList.add('hidden');
+            }
+
+            // تمييز حقل طريقة الدفع بلون تنبيهي خفيف إذا كان غير محدد
+            const paySelect = document.getElementById('reviewPayment');
+            if (parsed.payment === 'غير محدد' && parsed.type !== 'opening') {
+                paySelect.classList.add('border-amber-400', 'bg-amber-50');
+            } else {
+                paySelect.classList.remove('border-amber-400', 'bg-amber-50');
+            }
+
+            card.classList.remove('hidden');
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            if (!parsed.amount) {
+                document.getElementById('reviewAmount').focus();
+                showToast('يرجى إدخال المبلغ في بطاقة المراجعة ثم الاعتماد', 'warning');
+            } else {
+                showToast('راجع تفاصيل العملية واضغط "اعتماد وتسجيل"', 'success');
+            }
+        }
+
+        function onReviewTypeChange() {
+            const type = document.getElementById('reviewType').value;
+            const catSelect = document.getElementById('reviewCategory');
+            if (type === 'opening') {
+                catSelect.disabled = true;
+                catSelect.classList.add('opacity-50');
+            } else {
+                catSelect.disabled = false;
+                catSelect.classList.remove('opacity-50');
+            }
+        }
+
+        function approveAndSaveDraft() {
+            const type = document.getElementById('reviewType').value;
+            const amount = parseFloat(document.getElementById('reviewAmount').value);
+            const currency = document.getElementById('reviewCurrency').value;
+            const category = type === 'opening' ? '-' : document.getElementById('reviewCategory').value;
+            const payment = document.getElementById('reviewPayment').value;
+            const date = document.getElementById('reviewDate').value || getLocalDateStr(0);
+            let desc = document.getElementById('reviewDesc').value.trim();
+
+            if (!amount || amount <= 0) {
+                showToast('يرجى إدخال مبلغ صحيح أكبر من صفر قبل الاعتماد', 'error');
+                document.getElementById('reviewAmount').focus();
                 return;
+            }
+
+            if (!desc) {
+                desc = type === 'opening' ? 'رصيد افتتاحي' : category;
             }
 
             const newTx = {
                 id: 'tx_' + Date.now(),
-                date: parsed.date,
-                type: parsed.type,
-                desc: parsed.desc,
-                category: parsed.category,
-                payment: parsed.payment,
-                amount: parsed.amount,
-                currency: parsed.currency
+                date,
+                type,
+                desc,
+                category,
+                payment,
+                amount,
+                currency
             };
 
             state.transactions.push(newTx);
@@ -902,63 +1008,15 @@
             }
 
             saveState();
-            input.value = '';
+            document.getElementById('smartInput').value = '';
+            document.getElementById('reviewDraftCard').classList.add('hidden');
             renderApp();
-            showToast(`تم تسجيل: ${newTx.desc} (${formatNumber(newTx.amount)} ${newTx.currency})`, 'success');
-            checkMissingFieldsAndPrompt(newTx);
+            showToast(`تم اعتماد وتسجيل: ${newTx.desc} (${formatNumber(newTx.amount)} ${newTx.currency})`, 'success');
         }
 
-        function checkMissingFieldsAndPrompt(tx) {
-            const card = document.getElementById('missingPromptCard');
-            const optionsContainer = document.getElementById('missingPromptOptions');
-            const titleEl = document.getElementById('missingPromptTitle');
-            const subEl = document.getElementById('missingPromptSubtitle');
-
-            optionsContainer.innerHTML = '';
-
-            if (tx.payment === 'غير محدد' && tx.type !== 'opening') {
-                titleEl.textContent = `سؤال سريع لاستكمال بيانات "${tx.desc}"`;
-                subEl.textContent = tx.type === 'income' ? 'كيف استلمت هذا المبلغ؟ اختر بنقرة واحدة:' : 'ما هي طريقة الدفع المستخدمة؟ اختر بنقرة واحدة:';
-                
-                state.payments.filter(p => p !== 'غير محدد').forEach(pay => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'px-3 py-1.5 bg-white hover:bg-amber-600 hover:text-white text-amber-900 border border-amber-300 rounded-xl text-xs font-bold transition shadow-sm';
-                    btn.textContent = pay;
-                    btn.onclick = () => quickCompleteField(tx.id, 'payment', pay);
-                    optionsContainer.appendChild(btn);
-                });
-                card.classList.remove('hidden');
-            } else if (tx.category === 'أخرى' && (tx.type === 'expense' || tx.type === 'investment')) {
-                titleEl.textContent = `تحديد تصنيف "${tx.desc}"`;
-                subEl.textContent = 'تحت أي فئة تفضل تصنيف هذه العملية؟';
-                
-                state.categories.filter(c => c !== 'أخرى').forEach(cat => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'px-3 py-1.5 bg-white hover:bg-amber-600 hover:text-white text-amber-900 border border-amber-300 rounded-xl text-xs font-bold transition shadow-sm';
-                    btn.textContent = cat;
-                    btn.onclick = () => quickCompleteField(tx.id, 'category', cat);
-                    optionsContainer.appendChild(btn);
-                });
-                card.classList.remove('hidden');
-            } else {
-                card.classList.add('hidden');
-            }
-        }
-
-        function quickCompleteField(txId, field, value) {
-            const tx = state.transactions.find(t => t.id === txId);
-            if (!tx) return;
-            tx[field] = value;
-            saveState();
-            renderApp();
-            showToast(`تم تحديث ${field === 'payment' ? 'طريقة الدفع' : 'الفئة'} إلى: ${value}`, 'success');
-            checkMissingFieldsAndPrompt(tx);
-        }
-
-        function dismissMissingPrompt() {
-            document.getElementById('missingPromptCard').classList.add('hidden');
+        function cancelReviewDraft() {
+            document.getElementById('reviewDraftCard').classList.add('hidden');
+            showToast('تم إلغاء العملية ولم يتم تسجيلها', 'warning');
         }
 
         function fillExample(text) {
@@ -1020,8 +1078,8 @@
                 isRecording = false;
                 voiceBtn.classList.remove('recording-pulse');
                 smartInput.placeholder = 'مثال: صرفت النهاردة 40 جنيه فطار إنستا باي...';
-                if (smartInput.value.trim().length > 2) {
-                    processSmartInput();
+                if (smartInput.value.trim().length > 1) {
+                    processSmartInput(true);
                 }
             };
 
