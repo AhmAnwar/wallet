@@ -468,6 +468,21 @@
                 <i class="fa-solid fa-folder-open text-4xl mb-2 opacity-50"></i>
                 <p class="text-sm font-semibold">لا توجد عمليات مسجلة حالياً — ابدأ بتسجيل أول عملية من الأعلى</p>
             </div>
+
+            <!-- شريط زر عرض المزيد وطي القائمة -->
+            <div id="paginationControls" class="hidden p-4 bg-slate-50/80 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <span id="visibleCountInfo" class="text-xs font-bold text-slate-500">عرض 10 من أصل 25 عملية</span>
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+                    <button type="button" id="btnLoadMore" class="flex-1 sm:flex-initial px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-angles-down"></i>
+                        <span id="loadMoreBtnText">عرض المزيد (+10)</span>
+                    </button>
+                    <button type="button" id="btnCollapseList" class="hidden px-4 py-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-angles-up"></i>
+                        <span>طيّ القائمة</span>
+                    </button>
+                </div>
+            </div>
         </section>
     </main>
 
@@ -711,7 +726,12 @@
             let toastTimer = null;
             let recognition = null;
             let isRecording = false;
+            const PAGE_STEP = 10;
+            let visibleLimit = PAGE_STEP;
 
+            // ==========================================
+            // 2. إدارة التخزين المحلي الآمن
+            // ==========================================
             function safeGetItem(key) {
                 try {
                     return window.localStorage.getItem(key);
@@ -1262,6 +1282,7 @@
                 document.getElementById('filterPayment').value = 'all';
                 document.getElementById('filterDateFrom').value = '';
                 document.getElementById('filterDateTo').value = '';
+                visibleLimit = PAGE_STEP;
                 renderApp();
             }
 
@@ -1342,9 +1363,42 @@
                     if (fTo && t.date > fTo) return false;
                     if (search && !String(t.desc).toLowerCase().includes(search) && !String(t.category).toLowerCase().includes(search)) return false;
                     return true;
-                }).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+                }).sort((a, b) => {
+                    const dateDiff = String(b.date).localeCompare(String(a.date));
+                    if (dateDiff !== 0) return dateDiff;
+                    return String(b.id).localeCompare(String(a.id));
+                });
 
                 document.getElementById('recordsCountBadge').textContent = `${filtered.length} عملية`;
+
+                const visibleItems = filtered.slice(0, visibleLimit);
+                const paginationControls = document.getElementById('paginationControls');
+                const visibleCountInfo = document.getElementById('visibleCountInfo');
+                const btnLoadMore = document.getElementById('btnLoadMore');
+                const loadMoreBtnText = document.getElementById('loadMoreBtnText');
+                const btnCollapseList = document.getElementById('btnCollapseList');
+
+                if (filtered.length > PAGE_STEP) {
+                    paginationControls.classList.remove('hidden');
+                    visibleCountInfo.textContent = `عرض ${visibleItems.length} من أصل ${filtered.length} عملية`;
+
+                    const remainingCount = filtered.length - visibleItems.length;
+                    if (remainingCount > 0) {
+                        btnLoadMore.classList.remove('hidden');
+                        const nextBatch = Math.min(PAGE_STEP, remainingCount);
+                        loadMoreBtnText.textContent = `عرض المزيد (+${nextBatch})`;
+                    } else {
+                        btnLoadMore.classList.add('hidden');
+                    }
+
+                    if (visibleLimit > PAGE_STEP) {
+                        btnCollapseList.classList.remove('hidden');
+                    } else {
+                        btnCollapseList.classList.add('hidden');
+                    }
+                } else {
+                    paginationControls.classList.add('hidden');
+                }
 
                 const tbody = document.getElementById('transactionsTableBody');
                 const mobileList = document.getElementById('mobileTransactionsList');
@@ -1352,7 +1406,7 @@
                 tbody.innerHTML = '';
                 if (mobileList) mobileList.innerHTML = '';
 
-                if (filtered.length === 0) {
+                if (visibleItems.length === 0) {
                     emptyState.classList.remove('hidden');
                 } else {
                     emptyState.classList.add('hidden');
@@ -1363,7 +1417,7 @@
                         investment: '<span class="bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-lg text-xs font-bold">استثمار</span>'
                     };
 
-                    filtered.forEach(tx => {
+                    visibleItems.forEach(tx => {
                         const isPositive = tx.type === 'opening' || tx.type === 'income';
                         const amountClass = isPositive ? 'text-emerald-600' : (tx.type === 'investment' ? 'text-indigo-600' : 'text-rose-600');
                         const sign = isPositive ? '+' : '-';
@@ -1741,13 +1795,28 @@
                 document.getElementById('manualEntryForm').addEventListener('submit', handleManualSubmit);
 
                 // الفلاتر
+                const onFilterChange = () => {
+                    visibleLimit = PAGE_STEP;
+                    renderApp();
+                };
                 document.getElementById('btnResetFilters').addEventListener('click', resetFilters);
-                document.getElementById('filterSearch').addEventListener('input', renderApp);
-                document.getElementById('filterType').addEventListener('change', renderApp);
-                document.getElementById('filterCategory').addEventListener('change', renderApp);
-                document.getElementById('filterPayment').addEventListener('change', renderApp);
-                document.getElementById('filterDateFrom').addEventListener('change', renderApp);
-                document.getElementById('filterDateTo').addEventListener('change', renderApp);
+                document.getElementById('filterSearch').addEventListener('input', onFilterChange);
+                document.getElementById('filterType').addEventListener('change', onFilterChange);
+                document.getElementById('filterCategory').addEventListener('change', onFilterChange);
+                document.getElementById('filterPayment').addEventListener('change', onFilterChange);
+                document.getElementById('filterDateFrom').addEventListener('change', onFilterChange);
+                document.getElementById('filterDateTo').addEventListener('change', onFilterChange);
+
+                // أزرار عرض المزيد وطي القائمة
+                document.getElementById('btnLoadMore').addEventListener('click', () => {
+                    visibleLimit += PAGE_STEP;
+                    renderApp();
+                });
+                document.getElementById('btnCollapseList').addEventListener('click', () => {
+                    visibleLimit = PAGE_STEP;
+                    renderApp();
+                    document.getElementById('recordsCountBadge').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
 
                 // أحداث جدول العمليات (تعديل / حذف) عبر Event Delegation
                 const handleTxAction = (e) => {
