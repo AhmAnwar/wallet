@@ -594,14 +594,14 @@
             </div>
 
             <div id="syncStatusBox" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <span id="syncStatusDot" class="w-3 h-3 rounded-full bg-slate-400"></span>
-                    <div>
-                        <p id="syncStatusLabel" class="text-xs font-extrabold text-slate-800">المزامنة غير مفعلة</p>
-                        <p id="syncStatusSub" class="text-[11px] text-slate-500">البيانات محفوظة على هذا الجهاز فقط</p>
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="syncStatusDot" class="w-3 h-3 rounded-full bg-slate-400 shrink-0"></span>
+                    <div class="min-w-0">
+                        <p id="syncStatusLabel" class="text-xs font-extrabold text-slate-800 truncate">المزامنة غير مفعلة</p>
+                        <p id="syncStatusSub" class="text-[11px] text-slate-500 truncate">البيانات محفوظة على هذا الجهاز فقط</p>
                     </div>
                 </div>
-                <button type="button" id="btnForceSyncNow" class="hidden px-3 py-1.5 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold transition">
+                <button type="button" id="btnForceSyncNow" class="hidden px-3 py-1.5 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold transition shrink-0">
                     <i class="fa-solid fa-rotate ml-1"></i> تحديث الآن
                 </button>
             </div>
@@ -610,7 +610,7 @@
                 <label class="block text-xs font-bold text-slate-700">كود المحفظة الخاص للمزامنة (Sync ID)</label>
                 <div class="flex gap-2">
                     <input type="text" id="syncCodeInput" dir="ltr" placeholder="اضغط توليد كود جديد أو الصق الكود هنا" class="flex-1 p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-extrabold text-center tracking-wider text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <button type="button" id="btnCopySyncCode" title="نسخ الكود" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                    <button type="button" id="btnCopySyncCode" title="نسخ الكود" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition shrink-0">
                         <i class="fa-regular fa-copy"></i>
                     </button>
                 </div>
@@ -634,7 +634,7 @@
             </div>
 
             <div id="syncDisconnectSection" class="hidden pt-3 border-t border-slate-100 flex justify-between items-center">
-                <span class="text-[11px] text-slate-400">مزامنة تلقائية فورية كل 10 ثوانٍ</span>
+                <span class="text-[11px] text-slate-400">مزامنة تلقائية فورية كل 8 ثوانٍ</span>
                 <button type="button" id="btnDisconnectSync" class="text-xs text-rose-600 hover:text-rose-800 font-bold">
                     <i class="fa-solid fa-link-slash ml-1"></i> إيقاف المزامنة
                 </button>
@@ -731,7 +731,7 @@
                 ACTIVE_CURRENCY: 'smart_finance_currency_v1'
             };
 
-            // خوادم تخزين سحابي JSON حقيقية تدعم CORS و POST/PUT بأي حجم بيانات
+            // خوادم تخزين سحابي JSON حقيقية تدعم CORS و PUT/POST بأي حجم بيانات
             const NPOINT_API = 'https://api.npoint.io';
             const GITHUB_GIST_API = 'https://api.github.com/gists';
 
@@ -932,7 +932,7 @@
                         headerBtn.className = 'p-2 sm:p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center gap-1.5 text-sm font-bold';
                         headerIcon.className = isSyncingNow ? 'fa-solid fa-arrows-rotate fa-spin' : 'fa-solid fa-cloud-check';
                         headerText.textContent = 'متزامن';
-                        statusDot.className = 'w-3 h-3 rounded-full bg-emerald-500 animate-pulse';
+                        statusDot.className = 'w-3 h-3 rounded-full bg-emerald-500 animate-pulse shrink-0';
                         statusLabel.textContent = `متصل بالسحابة (${state.syncToken ? 'GitHub Gist' : 'nPoint'})`;
                         statusSub.textContent = state.lastUpdated
                             ? `آخر مزامنة: ${new Date(state.lastUpdated).toLocaleTimeString('ar-EG')} (${state.transactions.length} عملية)`
@@ -941,7 +941,7 @@
                         headerBtn.className = 'p-2 sm:p-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition flex items-center gap-1.5 text-sm font-bold';
                         headerIcon.className = isSyncingNow ? 'fa-solid fa-arrows-rotate fa-spin' : 'fa-solid fa-cloud-exclamation';
                         headerText.textContent = 'جاري الربط';
-                        statusDot.className = 'w-3 h-3 rounded-full bg-amber-500';
+                        statusDot.className = 'w-3 h-3 rounded-full bg-amber-500 shrink-0';
                         statusLabel.textContent = `في انتظار الاتصال: ${state.syncId}`;
                         statusSub.textContent = 'اضغط "تحديث الآن" للتحقق من الاتصال بالسحابة';
                     }
@@ -951,7 +951,7 @@
                     headerBtn.className = 'p-2 sm:p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition flex items-center gap-1.5 text-sm font-bold';
                     headerIcon.className = 'fa-solid fa-cloud';
                     headerText.textContent = 'المزامنة';
-                    statusDot.className = 'w-3 h-3 rounded-full bg-slate-400';
+                    statusDot.className = 'w-3 h-3 rounded-full bg-slate-400 shrink-0';
                     statusLabel.textContent = 'المزامنة غير مفعلة';
                     statusSub.textContent = 'البيانات محفوظة على هذا الجهاز فقط';
                     forceBtn.classList.add('hidden');
@@ -1036,12 +1036,20 @@
                         });
                         if (!res.ok) throw new Error('GitHub PATCH ' + res.status);
                     } else {
-                        const res = await fetch(`${NPOINT_API}/${encodeURIComponent(state.syncId)}`, {
-                            method: 'POST',
+                        // تجربة PUT أولاً ثم POST احتياطياً لتحديث سجل npoint.io
+                        let res = await fetch(`${NPOINT_API}/${encodeURIComponent(state.syncId)}`, {
+                            method: 'PUT',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify(payload)
                         });
-                        if (!res.ok) throw new Error('nPoint POST ' + res.status);
+                        if (!res.ok) {
+                            res = await fetch(`${NPOINT_API}/${encodeURIComponent(state.syncId)}`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(payload)
+                            });
+                        }
+                        if (!res.ok) throw new Error('nPoint Update Error ' + res.status);
                     }
 
                     isSyncingNow = false;
@@ -2131,7 +2139,6 @@
                     state.syncToken = tokenVal;
 
                     if (!cleanCode) {
-                        // إذا لم يكتب كوداً، ننشئ له كوداً جديداً ونرفع بياناته فوراً
                         document.getElementById('btnGenerateSyncCode').click();
                         return;
                     }
@@ -2300,57 +2307,68 @@
                                 document.getElementById('backupModal').classList.add('hidden');
                                 showToast('تم استيراد البيانات بنجاح!', 'success');
                             } else {
-                                showToast('صيغة الملف غير صالحة', 'error');
+                                showToast('تنسيق الملف غير صالح', 'error');
                             }
                         } catch (err) {
-                            showToast('حدث خطأ أثناء قراءة الملف', 'error');
-                        } finally {
-                            event.target.value = '';
+                            showToast('تعذر قراءة ملف JSON', 'error');
                         }
+                        event.target.value = '';
                     };
                     reader.readAsText(file);
                 });
+
                 document.getElementById('btnClearAllData').addEventListener('click', () => {
-                    document.getElementById('backupModal').classList.add('hidden');
-                    openConfirmModal(
-                        'تصفير السجل بالكامل',
-                        'سيتم حذف جميع العمليات المسجلة على هذا الجهاز ليصبح السجل فارغاً (0). هل أنت متأكد؟',
-                        () => {
-                            state.transactions = [];
-                            saveState();
-                            renderApp();
-                            showToast('تم تصفير السجل بنجاح', 'success');
-                        }
-                    );
-                });
-                document.getElementById('btnLoadDemoData').addEventListener('click', () => {
-                    document.getElementById('backupModal').classList.add('hidden');
-                    openConfirmModal(
-                        'تحميل بيانات تجريبية',
-                        'سيتم استبدال السجل الحالي ببيانات تجريبية للمعاينة. هل تود المتابعة؟',
-                        () => {
-                            state.transactions = [...DEMO_TRANSACTIONS];
-                            saveState();
-                            renderApp();
-                            showToast('تم تحميل البيانات التجريبية', 'success');
-                        }
-                    );
+                    openConfirmModal('تصفير السجل بالكامل', 'هل أنت متأكد من مسح جميع العمليات المسجلة والبدء من الصفر؟', () => {
+                        state.transactions = [];
+                        saveState();
+                        document.getElementById('backupModal').classList.add('hidden');
+                        renderApp();
+                        showToast('تم تصفير السجل بنجاح', 'warning');
+                    });
                 });
 
-                // نافذة التأكيد
+                document.getElementById('btnLoadDemoData').addEventListener('click', () => {
+                    openConfirmModal('تحميل بيانات تجريبية', 'سيتم استبدال السجل الحالي ببيانات تجريبية للمعاينة، هل تريد المتابعة؟', () => {
+                        state.transactions = JSON.parse(JSON.stringify(DEMO_TRANSACTIONS));
+                        saveState();
+                        document.getElementById('backupModal').classList.add('hidden');
+                        renderApp();
+                        showToast('تم تحميل البيانات التجريبية', 'success');
+                    });
+                });
+
                 document.getElementById('btnCancelConfirm').addEventListener('click', closeConfirmModal);
                 document.getElementById('confirmActionBtn').addEventListener('click', () => {
-                    if (confirmCallback) confirmCallback();
+                    if (typeof confirmCallback === 'function') confirmCallback();
                     closeConfirmModal();
+                });
+
+                document.getElementById('smartInput').addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        processSmartInput(false);
+                    }
                 });
             }
 
-            // بدء التشغيل
-            loadState();
-            bindEvents();
-            renderApp();
-            updateSyncUI();
-            startAutoSyncLoop();
+            // ==========================================
+            // 10. تشغيل التطبيق عند جاهزية الصفحة
+            // ==========================================
+            function initApp() {
+                loadState();
+                bindEvents();
+                renderApp();
+                updateSyncUI();
+                if (state.syncId) {
+                    startAutoSyncLoop();
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp);
+            } else {
+                initApp();
+            }
         })();
     </script>
 </body>
