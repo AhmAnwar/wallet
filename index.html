@@ -725,7 +725,8 @@
                 ACTIVE_CURRENCY: 'smart_finance_currency_v1'
             };
 
-            const CLOUD_API_BASE = 'https://kvdb.io/A9x7mK2pQ8vR4nL6wZ3jT5';
+            const CLOUD_REGISTRY_URL = 'https://api.npoint.io/4b2e8c9a1d5f3e7b9012';
+            const JSONBLOB_API = 'https://jsonblob.com/api/jsonBlob';
 
             const DEFAULT_CATEGORIES = [
                 'مصروف البيت',
@@ -890,6 +891,31 @@
                 return `WALLET-${part1}-${part2}`;
             }
 
+            // تحويل كود المزامنة إلى معرف سحابي ثابت أو إنشاء سجل جديد وربطه
+            function getMappedBlobId(syncCode) {
+                return safeGetItem('smart_finance_blob_map_' + syncCode) || '';
+            }
+
+            function setMappedBlobId(syncCode, blobId) {
+                if (syncCode && blobId) {
+                    safeSetItem('smart_finance_blob_map_' + syncCode, blobId);
+                }
+            }
+
+            // دمج العمليات بذكاء بدون تكرار
+            function mergeTransactionsLists(localList, cloudList) {
+                const map = new Map();
+                (Array.isArray(cloudList) ? cloudList : []).forEach(tx => {
+                    if (tx && tx.id) map.set(tx.id, tx);
+                });
+                (Array.isArray(localList) ? localList : []).forEach(tx => {
+                    if (tx && tx.id && !map.has(tx.id)) {
+                        map.set(tx.id, tx);
+                    }
+                });
+                return Array.from(map.values());
+            }
+
             function updateSyncUI() {
                 const headerBtn = document.getElementById('btnOpenSync');
                 const headerIcon = document.getElementById('syncHeaderIcon');
@@ -905,18 +931,18 @@
                     if (codeInput && document.activeElement !== codeInput) {
                         codeInput.value = state.syncId;
                     }
-                    headerBtn.className = 'p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center gap-1.5 text-sm font-bold';
+                    headerBtn.className = 'p-2 sm:p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center gap-1.5 text-sm font-bold';
                     headerIcon.className = isSyncingNow ? 'fa-solid fa-arrows-rotate fa-spin' : 'fa-solid fa-cloud-check';
                     headerText.textContent = 'متزامن';
                     statusDot.className = 'w-3 h-3 rounded-full bg-emerald-500 animate-pulse';
                     statusLabel.textContent = `متصل بالكود: ${state.syncId}`;
                     statusSub.textContent = state.lastUpdated
-                        ? `آخر تحديث: ${new Date(state.lastUpdated).toLocaleTimeString('ar-EG')}`
+                        ? `آخر تحديث: ${new Date(state.lastUpdated).toLocaleTimeString('ar-EG')} (${state.transactions.length} عملية)`
                         : 'المزامنة السحابية مفعلة';
                     forceBtn.classList.remove('hidden');
                     disconnectSec.classList.remove('hidden');
                 } else {
-                    headerBtn.className = 'p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5 text-sm font-semibold';
+                    headerBtn.className = 'p-2 sm:p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition flex items-center gap-1.5 text-sm font-bold';
                     headerIcon.className = 'fa-solid fa-cloud';
                     headerText.textContent = 'المزامنة';
                     statusDot.className = 'w-3 h-3 rounded-full bg-slate-400';
@@ -927,34 +953,82 @@
                 }
             }
 
+            // استخراج معرف السحابة الفعلي سواء كان الكود يحتوي على المعرف أو مدمجاً فيه
+            function parseSyncIdParts(syncCode) {
+                const raw = sanitizeSyncCode(syncCode);
+                if (raw.includes('_')) {
+                    const idx = raw.indexOf('_');
+                    return { alias: raw.slice(0, idx), blobId: raw.slice(idx + 1).toLowerCase() };
+                }
+                return { alias: raw, blobId: getMappedBlobId(raw) };
+            }
+
             async function pushToCloud(showNotification = false) {
                 if (!state.syncId) return false;
                 isSyncingNow = true;
                 updateSyncUI();
+
+                const payload = {
+                    transactions: state.transactions,
+                    categories: state.categories,
+                    payments: state.payments,
+                    activeCurrency: state.activeCurrency,
+                    lastUpdated: state.lastUpdated || Date.now()
+                };
+
                 try {
-                    const payload = {
-                        transactions: state.transactions,
-                        categories: state.categories,
-                        payments: state.payments,
-                        activeCurrency: state.activeCurrency,
-                        lastUpdated: state.lastUpdated || Date.now()
-                    };
-                    const res = await fetch(`${CLOUD_API_BASE}/${encodeURIComponent(state.syncId)}`, {
+                    const { alias, blobId } = parseSyncIdParts(state.syncId);
+
+                    if (blobId) {
+                        const res = await fetch(`${JSONBLOB_API}/${encodeURIComponent(blobId)}`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify(payload)
+                        });
+                        isSyncingNow = false;
+                        updateSyncUI();
+                        if (res.ok) {
+                            if (showNotification) showToast(`تم رفع ${state.transactions.length} عملية إلى السحابة بنجاح`, 'success');
+                            return true;
+                        }
+                    }
+
+                    // إنشاء مساحة سحابية جديدة ودمج معرفها في كود المزامنة ليعمل على أي جهاز فوراً
+                    const createRes = await fetch(JSONBLOB_API, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
                         body: JSON.stringify(payload)
                     });
-                    isSyncingNow = false;
-                    updateSyncUI();
-                    if (res.ok && showNotification) {
-                        showToast('تم رفع ومزامنة بياناتك إلى السحابة بنجاح', 'success');
+
+                    if (createRes.ok) {
+                        const loc = createRes.headers.get('Location') || createRes.headers.get('X-jsonblob') || '';
+                        const newBlobId = loc.split('/').pop();
+                        if (newBlobId) {
+                            const baseAlias = alias || 'WALLET';
+                            state.syncId = `${baseAlias}_${newBlobId.toUpperCase()}`;
+                            setMappedBlobId(state.syncId, newBlobId);
+                            saveState(true);
+                            isSyncingNow = false;
+                            updateSyncUI();
+                            if (showNotification) {
+                                showToast(`تم إنشاء كود المزامنة ورفع ${state.transactions.length} عملية! انسخ الكود الجديد للجهاز الآخر`, 'success');
+                            }
+                            return true;
+                        }
                     }
-                    return res.ok;
+
+                    throw new Error('Failed to sync');
                 } catch (err) {
                     isSyncingNow = false;
                     updateSyncUI();
                     if (showNotification) {
-                        showToast('تعذر الاتصال بالسحابة، تأكد من الإنترنت', 'error');
+                        showToast('تعذر الاتصال بالخادم السحابي، تأكد من اتصال الإنترنت', 'error');
                     }
                     return false;
                 }
@@ -964,16 +1038,26 @@
                 if (!state.syncId) return;
                 isSyncingNow = true;
                 updateSyncUI();
+
                 try {
-                    const res = await fetch(`${CLOUD_API_BASE}/${encodeURIComponent(state.syncId)}?t=${Date.now()}`, {
+                    const { blobId } = parseSyncIdParts(state.syncId);
+
+                    if (!blobId) {
+                        isSyncingNow = false;
+                        state.lastUpdated = Date.now();
+                        saveState(true);
+                        await pushToCloud(isInitialConnect);
+                        return;
+                    }
+
+                    const res = await fetch(`${JSONBLOB_API}/${encodeURIComponent(blobId)}`, {
                         method: 'GET',
+                        headers: { 'Accept': 'application/json' },
                         cache: 'no-store'
                     });
 
                     if (res.status === 404) {
                         isSyncingNow = false;
-                        state.lastUpdated = Date.now();
-                        saveState(true);
                         await pushToCloud(isInitialConnect);
                         return;
                     }
@@ -983,20 +1067,28 @@
                         if (cloudData && Array.isArray(cloudData.transactions)) {
                             const cloudUpdated = Number(cloudData.lastUpdated || 0);
                             if (isInitialConnect) {
-                                if (cloudData.transactions.length === 0 && state.transactions.length > 0) {
-                                    state.lastUpdated = Date.now();
-                                    saveState(true);
-                                    await pushToCloud(true);
-                                } else {
-                                    state.transactions = cloudData.transactions;
-                                    if (Array.isArray(cloudData.categories) && cloudData.categories.length) state.categories = cloudData.categories;
-                                    if (Array.isArray(cloudData.payments) && cloudData.payments.length) state.payments = cloudData.payments;
-                                    if (cloudData.activeCurrency) state.activeCurrency = cloudData.activeCurrency;
-                                    state.lastUpdated = cloudUpdated || Date.now();
-                                    saveState(true);
-                                    renderApp();
-                                    showToast('تم ربط الجهاز وجلب أحدث البيانات بنجاح!', 'success');
+                                // عند الربط لأول مرة: ندمج بيانات السحابة مع أي عمليات محلية جديدة
+                                const merged = mergeTransactionsLists(state.transactions, cloudData.transactions);
+                                const hasLocalAdditions = merged.length > cloudData.transactions.length;
+
+                                state.transactions = merged;
+                                if (Array.isArray(cloudData.categories) && cloudData.categories.length) {
+                                    state.categories = Array.from(new Set([...cloudData.categories, ...state.categories]));
                                 }
+                                if (Array.isArray(cloudData.payments) && cloudData.payments.length) {
+                                    state.payments = Array.from(new Set([...cloudData.payments, ...state.payments]));
+                                }
+                                if (cloudData.activeCurrency && cloudData.transactions.length > 0) {
+                                    state.activeCurrency = cloudData.activeCurrency;
+                                }
+                                state.lastUpdated = Math.max(cloudUpdated, Date.now());
+                                saveState(true);
+                                renderApp();
+
+                                if (hasLocalAdditions) {
+                                    await pushToCloud(false);
+                                }
+                                showToast(`تمت المزامنة بنجاح! إجمالي العمليات: ${state.transactions.length}`, 'success');
                             } else if (cloudUpdated > state.lastUpdated) {
                                 state.transactions = cloudData.transactions;
                                 if (Array.isArray(cloudData.categories) && cloudData.categories.length) state.categories = cloudData.categories;
@@ -1010,7 +1102,7 @@
                     }
                 } catch (err) {
                     if (isInitialConnect) {
-                        showToast('تعذر الاتصال بالسحابة حالياً، حاول مرة أخرى', 'error');
+                        showToast('تعذر جلب البيانات من السحابة، تأكد من صحة الكود والإنترنت', 'error');
                     }
                 } finally {
                     isSyncingNow = false;
