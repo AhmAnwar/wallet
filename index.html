@@ -13,6 +13,7 @@
     <meta name="apple-mobile-web-app-title" content="محفظتي الذكية">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23059669'/%3E%3Crect x='106' y='156' width='300' height='210' rx='36' fill='%23ffffff'/%3E%3Crect x='326' y='231' width='90' height='60' rx='18' fill='%23047857'/%3E%3Ccircle cx='356' cy='261' r='14' fill='%23fbbf24'/%3E%3C/svg%3E">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23059669'/%3E%3Crect x='106' y='156' width='300' height='210' rx='36' fill='%23ffffff'/%3E%3Crect x='326' y='231' width='90' height='60' rx='18' fill='%23047857'/%3E%3Ccircle cx='356' cy='261' r='14' fill='%23fbbf24'/%3E%3C/svg%3E">
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D9%85%D8%AD%D9%81%D8%B8%D8%AA%D9%8A%20%D8%A7%D9%84%D8%B0%D9%83%D9%8A%D8%A9%22%2C%22short_name%22%3A%22%D9%85%D8%AD%D9%81%D8%B8%D8%AA%D9%8A%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%23059669%22%7D">
 
     <!-- خط القاهرة -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -608,14 +609,18 @@
             <div class="space-y-2">
                 <label class="block text-xs font-bold text-slate-700">كود المحفظة الخاص للمزامنة (Sync ID)</label>
                 <div class="flex gap-2">
-                    <input type="text" id="syncCodeInput" dir="ltr" placeholder="مثال: WALLET-8492" class="flex-1 p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-extrabold text-center tracking-wider uppercase text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <input type="text" id="syncCodeInput" dir="ltr" placeholder="اضغط توليد كود جديد أو الصق الكود هنا" class="flex-1 p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-extrabold text-center tracking-wider text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     <button type="button" id="btnCopySyncCode" title="نسخ الكود" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
                         <i class="fa-regular fa-copy"></i>
                     </button>
                 </div>
+                <div id="githubTokenBox" class="pt-1">
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">رمز الربط السحابي (GitHub Token - اختياري للتحديث التلقائي الدائم)</label>
+                    <input type="password" id="syncTokenInput" dir="ltr" placeholder="ghp_xxxxxxxxxxxx (اختياري للمزامنة الفورية عبر GitHub Gist)" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
                 <p class="text-[11px] text-slate-500 leading-relaxed">
-                    • لتفعيل المزامنة على <strong>هاتفك أولاً</strong>: اضغط "توليد كود جديد" ثم "تفعيل ورفع البيانات"، وسيتم رفع كل عملياتك الحالية تلقائياً.<br>
-                    • لربط <strong>الكمبيوتر أو أي جهاز آخر</strong>: اكتب نفس الكود واضغط "ربط وجلب البيانات".
+                    • <strong>الطريقة السريعة (بدون أي إعداد):</strong> اضغط <strong>"توليد كود جديد"</strong> ثم <strong>"تفعيل ومزامنة الكود"</strong> على هاتفك، وانسخ الكود الناتج والصقه في الكمبيوتر.<br>
+                    • <strong>الطريقة الدائمة عبر حسابك في GitHub:</strong> أنشئ <a href="https://github.com/settings/tokens/new?scopes=gist&description=MyWalletSync" target="_blank" class="text-emerald-700 underline font-bold">Personal Access Token (gist)</a> وضعه هنا ليتم الحفظ على سحابة GitHub الخاصة بك مباشرة.
                 </p>
             </div>
 
@@ -715,6 +720,7 @@
                 PAYMENTS: 'smart_finance_payments_v2',
                 ACTIVE_CURRENCY: 'smart_finance_currency_v2',
                 SYNC_ID: 'smart_finance_sync_id_v2',
+                SYNC_TOKEN: 'smart_finance_sync_token_v2',
                 LAST_UPDATED: 'smart_finance_last_updated_v2'
             };
 
@@ -725,9 +731,9 @@
                 ACTIVE_CURRENCY: 'smart_finance_currency_v1'
             };
 
-            // خوادم تخزين سحابي مفتوحة تدعم CORS من GitHub Pages مباشرةً باستخدام كود موحد
-            const KV_STORAGE_PRIMARY = 'https://keyvalue.immanuel.co/api/KeyVal';
-            const KV_APP_KEY = 'ahmanwar_wallet_v2';
+            // خوادم تخزين سحابي JSON حقيقية تدعم CORS و POST/PUT بأي حجم بيانات
+            const NPOINT_API = 'https://api.npoint.io';
+            const GITHUB_GIST_API = 'https://api.github.com/gists';
 
             const DEFAULT_CATEGORIES = [
                 'مصروف البيت',
@@ -767,6 +773,7 @@
                 payments: [],
                 activeCurrency: 'EGP',
                 syncId: '',
+                syncToken: '',
                 lastUpdated: 0
             };
 
@@ -850,6 +857,7 @@
                     
                     state.activeCurrency = savedCurr || 'EGP';
                     state.syncId = safeGetItem(STORAGE_KEYS.SYNC_ID) || '';
+                    state.syncToken = safeGetItem(STORAGE_KEYS.SYNC_TOKEN) || '';
                     state.lastUpdated = parseInt(safeGetItem(STORAGE_KEYS.LAST_UPDATED) || '0', 10);
                 } catch (e) {
                     state.transactions = [];
@@ -857,6 +865,7 @@
                     state.payments = [...DEFAULT_PAYMENTS];
                     state.activeCurrency = 'EGP';
                     state.syncId = '';
+                    state.syncToken = '';
                     state.lastUpdated = 0;
                 }
             }
@@ -870,27 +879,19 @@
                 safeSetItem(STORAGE_KEYS.PAYMENTS, JSON.stringify(state.payments));
                 safeSetItem(STORAGE_KEYS.ACTIVE_CURRENCY, state.activeCurrency);
                 safeSetItem(STORAGE_KEYS.SYNC_ID, state.syncId);
+                safeSetItem(STORAGE_KEYS.SYNC_TOKEN, state.syncToken);
                 safeSetItem(STORAGE_KEYS.LAST_UPDATED, String(state.lastUpdated));
 
-                if (!skipCloudPush && state.syncId) {
+                if (!skipCloudPush && (state.syncId || state.syncToken)) {
                     pushToCloud(false);
                 }
             }
 
             // ==========================================
-            // 2.5 محرك المزامنة السحابية عبر كود المحفظة (Sync ID)
+            // 2.5 محرك المزامنة السحابية الحقيقي (npoint.io + GitHub Gist)
             // ==========================================
             function sanitizeSyncCode(raw) {
-                return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-            }
-
-            function generateRandomSyncCode() {
-                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-                let part1 = '';
-                let part2 = '';
-                for (let i = 0; i < 4; i++) part1 += chars[Math.floor(Math.random() * chars.length)];
-                for (let i = 0; i < 4; i++) part2 += chars[Math.floor(Math.random() * chars.length)];
-                return `WALLET-${part1}-${part2}`;
+                return String(raw || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
             }
 
             // دمج العمليات بذكاء بدون تكرار
@@ -917,6 +918,11 @@
                 const forceBtn = document.getElementById('btnForceSyncNow');
                 const disconnectSec = document.getElementById('syncDisconnectSection');
                 const codeInput = document.getElementById('syncCodeInput');
+                const tokenInput = document.getElementById('syncTokenInput');
+
+                if (tokenInput && document.activeElement !== tokenInput && state.syncToken) {
+                    tokenInput.value = state.syncToken;
+                }
 
                 if (state.syncId) {
                     if (codeInput && document.activeElement !== codeInput) {
@@ -927,9 +933,9 @@
                         headerIcon.className = isSyncingNow ? 'fa-solid fa-arrows-rotate fa-spin' : 'fa-solid fa-cloud-check';
                         headerText.textContent = 'متزامن';
                         statusDot.className = 'w-3 h-3 rounded-full bg-emerald-500 animate-pulse';
-                        statusLabel.textContent = `متصل بالسحابة: ${state.syncId}`;
+                        statusLabel.textContent = `متصل بالسحابة (${state.syncToken ? 'GitHub Gist' : 'nPoint'})`;
                         statusSub.textContent = state.lastUpdated
-                            ? `آخر مزامنة ناجحة: ${new Date(state.lastUpdated).toLocaleTimeString('ar-EG')} (${state.transactions.length} عملية)`
+                            ? `آخر مزامنة: ${new Date(state.lastUpdated).toLocaleTimeString('ar-EG')} (${state.transactions.length} عملية)`
                             : 'المزامنة السحابية نشطة';
                     } else {
                         headerBtn.className = 'p-2 sm:p-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition flex items-center gap-1.5 text-sm font-bold';
@@ -953,12 +959,54 @@
                 }
             }
 
+            async function createNewCloudBucket() {
+                const payload = {
+                    transactions: state.transactions,
+                    categories: state.categories,
+                    payments: state.payments,
+                    activeCurrency: state.activeCurrency,
+                    lastUpdated: Date.now()
+                };
+
+                // 1. إذا وفّر المستخدم GitHub Token ننشئ Gist خاص به على GitHub مباشرة
+                if (state.syncToken) {
+                    const res = await fetch(GITHUB_GIST_API, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${state.syncToken}`,
+                            'Accept': 'application/vnd.github+json',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            description: 'Smart Wallet Cloud Sync Data',
+                            public: false,
+                            files: {
+                                'wallet_data.json': { content: JSON.stringify(payload, null, 2) }
+                            }
+                        })
+                    });
+                    if (!res.ok) throw new Error('GitHub Gist Error ' + res.status);
+                    const data = await res.json();
+                    return data.id;
+                }
+
+                // 2. الوضع السريع بدون تسجيل: إنشاء سجل JSON على npoint.io
+                const res = await fetch(NPOINT_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('nPoint Create Error ' + res.status);
+                const data = await res.json();
+                if (!data || !data.id) throw new Error('Invalid nPoint ID');
+                return data.id;
+            }
+
             async function pushToCloud(showNotification = false) {
-                if (!state.syncId) return false;
+                if (!state.syncId && !state.syncToken) return false;
                 isSyncingNow = true;
                 updateSyncUI();
 
-                const cleanKey = sanitizeSyncCode(state.syncId);
                 const payload = {
                     transactions: state.transactions,
                     categories: state.categories,
@@ -968,26 +1016,47 @@
                 };
 
                 try {
-                    const encodedVal = encodeURIComponent(JSON.stringify(payload));
-                    const url = `${KV_STORAGE_PRIMARY}/UpdateValue/${KV_APP_KEY}/${encodeURIComponent(cleanKey)}/${encodedVal}`;
-                    const res = await fetch(url, { method: 'POST' });
+                    if (!state.syncId) {
+                        const newId = await createNewCloudBucket();
+                        state.syncId = newId;
+                        saveState(true);
+                    } else if (state.syncToken) {
+                        const res = await fetch(`${GITHUB_GIST_API}/${encodeURIComponent(state.syncId)}`, {
+                            method: 'PATCH',
+                            headers: {
+                                'Authorization': `Bearer ${state.syncToken}`,
+                                'Accept': 'application/vnd.github+json',
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                files: {
+                                    'wallet_data.json': { content: JSON.stringify(payload, null, 2) }
+                                }
+                            })
+                        });
+                        if (!res.ok) throw new Error('GitHub PATCH ' + res.status);
+                    } else {
+                        const res = await fetch(`${NPOINT_API}/${encodeURIComponent(state.syncId)}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!res.ok) throw new Error('nPoint POST ' + res.status);
+                    }
 
                     isSyncingNow = false;
-                    if (res.ok) {
-                        isCloudVerified = true;
-                        updateSyncUI();
-                        if (showNotification) {
-                            showToast(`تم رفع ومزامنة ${state.transactions.length} عملية بنجاح!`, 'success');
-                        }
-                        return true;
+                    isCloudVerified = true;
+                    updateSyncUI();
+                    if (showNotification) {
+                        showToast(`تم رفع ومزامنة ${state.transactions.length} عملية بنجاح!`, 'success');
                     }
-                    throw new Error('HTTP ' + res.status);
+                    return true;
                 } catch (err) {
                     isSyncingNow = false;
                     isCloudVerified = false;
                     updateSyncUI();
                     if (showNotification) {
-                        showToast('تعذر الوصول للسحابة، تأكد من اتصال الإنترنت أو عدم وجود حجب', 'error');
+                        showToast('تعذر الاتصال بالخادم السحابي، تأكد من صحة الكود والإنترنت', 'error');
                     }
                     return false;
                 }
@@ -998,73 +1067,70 @@
                 isSyncingNow = true;
                 updateSyncUI();
 
-                const cleanKey = sanitizeSyncCode(state.syncId);
-
                 try {
-                    const url = `${KV_STORAGE_PRIMARY}/GetValue/${KV_APP_KEY}/${encodeURIComponent(cleanKey)}?t=${Date.now()}`;
-                    const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+                    let cloudData = null;
 
-                    if (res.ok) {
-                        let rawText = await res.text();
-                        // الخدمة تُرجع النص مغلفاً بعلامتي تنصيص أحياناً
-                        if (rawText && rawText.startsWith('"') && rawText.endsWith('"')) {
-                            try { rawText = JSON.parse(rawText); } catch (e) {}
-                        }
-
-                        if (!rawText || rawText === 'null' || rawText === '""') {
-                            // لا توجد بيانات بعد لهذا الكود -> نرفع بيانات هذا الجهاز فوراً
-                            isSyncingNow = false;
-                            state.lastUpdated = Date.now();
-                            saveState(true);
-                            await pushToCloud(isInitialConnect);
-                            return;
-                        }
-
-                        const cloudData = typeof rawText === 'string' ? JSON.parse(rawText) : rawText;
-                        isCloudVerified = true;
-
-                        if (cloudData && Array.isArray(cloudData.transactions)) {
-                            const cloudUpdated = Number(cloudData.lastUpdated || 0);
-                            if (isInitialConnect) {
-                                // دمج ذكي بين عمليات الجهاز الحالي وعمليات السحابة
-                                const merged = mergeTransactionsLists(state.transactions, cloudData.transactions);
-                                const hasLocalAdditions = merged.length > cloudData.transactions.length;
-
-                                state.transactions = merged;
-                                if (Array.isArray(cloudData.categories) && cloudData.categories.length) {
-                                    state.categories = Array.from(new Set([...cloudData.categories, ...state.categories]));
-                                }
-                                if (Array.isArray(cloudData.payments) && cloudData.payments.length) {
-                                    state.payments = Array.from(new Set([...cloudData.payments, ...state.payments]));
-                                }
-                                if (cloudData.activeCurrency && cloudData.transactions.length > 0) {
-                                    state.activeCurrency = cloudData.activeCurrency;
-                                }
-                                state.lastUpdated = Math.max(cloudUpdated, Date.now());
-                                saveState(true);
-                                renderApp();
-
-                                if (hasLocalAdditions) {
-                                    await pushToCloud(false);
-                                }
-                                showToast(`تمت المزامنة بنجاح! إجمالي العمليات: ${state.transactions.length}`, 'success');
-                            } else if (cloudUpdated > state.lastUpdated) {
-                                state.transactions = cloudData.transactions;
-                                if (Array.isArray(cloudData.categories) && cloudData.categories.length) state.categories = cloudData.categories;
-                                if (Array.isArray(cloudData.payments) && cloudData.payments.length) state.payments = cloudData.payments;
-                                if (cloudData.activeCurrency) state.activeCurrency = cloudData.activeCurrency;
-                                state.lastUpdated = cloudUpdated;
-                                saveState(true);
-                                renderApp();
-                            }
-                        }
+                    if (state.syncToken) {
+                        const res = await fetch(`${GITHUB_GIST_API}/${encodeURIComponent(state.syncId)}?t=${Date.now()}`, {
+                            headers: {
+                                'Authorization': `Bearer ${state.syncToken}`,
+                                'Accept': 'application/vnd.github+json'
+                            },
+                            cache: 'no-store'
+                        });
+                        if (!res.ok) throw new Error('GitHub GET ' + res.status);
+                        const gist = await res.json();
+                        const fileContent = gist && gist.files && gist.files['wallet_data.json'] ? gist.files['wallet_data.json'].content : null;
+                        if (fileContent) cloudData = JSON.parse(fileContent);
                     } else {
-                        throw new Error('HTTP ' + res.status);
+                        const res = await fetch(`${NPOINT_API}/${encodeURIComponent(state.syncId)}?t=${Date.now()}`, {
+                            method: 'GET',
+                            cache: 'no-store'
+                        });
+                        if (!res.ok) throw new Error('nPoint GET ' + res.status);
+                        cloudData = await res.json();
+                    }
+
+                    isCloudVerified = true;
+
+                    if (cloudData && Array.isArray(cloudData.transactions)) {
+                        const cloudUpdated = Number(cloudData.lastUpdated || 0);
+                        if (isInitialConnect) {
+                            const merged = mergeTransactionsLists(state.transactions, cloudData.transactions);
+                            const hasLocalAdditions = merged.length > cloudData.transactions.length;
+
+                            state.transactions = merged;
+                            if (Array.isArray(cloudData.categories) && cloudData.categories.length) {
+                                state.categories = Array.from(new Set([...cloudData.categories, ...state.categories]));
+                            }
+                            if (Array.isArray(cloudData.payments) && cloudData.payments.length) {
+                                state.payments = Array.from(new Set([...cloudData.payments, ...state.payments]));
+                            }
+                            if (cloudData.activeCurrency && cloudData.transactions.length > 0) {
+                                state.activeCurrency = cloudData.activeCurrency;
+                            }
+                            state.lastUpdated = Math.max(cloudUpdated, Date.now());
+                            saveState(true);
+                            renderApp();
+
+                            if (hasLocalAdditions) {
+                                await pushToCloud(false);
+                            }
+                            showToast(`تمت المزامنة بنجاح! إجمالي العمليات: ${state.transactions.length}`, 'success');
+                        } else if (cloudUpdated > state.lastUpdated) {
+                            state.transactions = cloudData.transactions;
+                            if (Array.isArray(cloudData.categories) && cloudData.categories.length) state.categories = cloudData.categories;
+                            if (Array.isArray(cloudData.payments) && cloudData.payments.length) state.payments = cloudData.payments;
+                            if (cloudData.activeCurrency) state.activeCurrency = cloudData.activeCurrency;
+                            state.lastUpdated = cloudUpdated;
+                            saveState(true);
+                            renderApp();
+                        }
                     }
                 } catch (err) {
                     isCloudVerified = false;
                     if (isInitialConnect) {
-                        showToast('تعذر الاتصال بالخادم السحابي، تأكد من الإنترنت وحاول مرة أخرى', 'error');
+                        showToast('تعذر العثور على هذا الكود في السحابة، تأكد من نسخ الكود كاملاً بدقة', 'error');
                     }
                 } finally {
                     isSyncingNow = false;
@@ -1081,226 +1147,6 @@
                             pullFromCloud(false);
                         }
                     }, 8000);
-                }
-            }
-
-            // دمج العمليات بذكاء بدون تكرار
-            function mergeTransactionsLists(localList, cloudList) {
-                const map = new Map();
-                (Array.isArray(cloudList) ? cloudList : []).forEach(tx => {
-                    if (tx && tx.id) map.set(tx.id, tx);
-                });
-                (Array.isArray(localList) ? localList : []).forEach(tx => {
-                    if (tx && tx.id && !map.has(tx.id)) {
-                        map.set(tx.id, tx);
-                    }
-                });
-                return Array.from(map.values());
-            }
-
-            function updateSyncUI() {
-                const headerBtn = document.getElementById('btnOpenSync');
-                const headerIcon = document.getElementById('syncHeaderIcon');
-                const headerText = document.getElementById('syncHeaderText');
-                const statusDot = document.getElementById('syncStatusDot');
-                const statusLabel = document.getElementById('syncStatusLabel');
-                const statusSub = document.getElementById('syncStatusSub');
-                const forceBtn = document.getElementById('btnForceSyncNow');
-                const disconnectSec = document.getElementById('syncDisconnectSection');
-                const codeInput = document.getElementById('syncCodeInput');
-
-                if (state.syncId) {
-                    if (codeInput && document.activeElement !== codeInput) {
-                        codeInput.value = state.syncId;
-                    }
-                    headerBtn.className = 'p-2 sm:p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center gap-1.5 text-sm font-bold';
-                    headerIcon.className = isSyncingNow ? 'fa-solid fa-arrows-rotate fa-spin' : 'fa-solid fa-cloud-check';
-                    headerText.textContent = 'متزامن';
-                    statusDot.className = 'w-3 h-3 rounded-full bg-emerald-500 animate-pulse';
-                    statusLabel.textContent = `متصل بالكود: ${state.syncId}`;
-                    statusSub.textContent = state.lastUpdated
-                        ? `آخر تحديث: ${new Date(state.lastUpdated).toLocaleTimeString('ar-EG')} (${state.transactions.length} عملية)`
-                        : 'المزامنة السحابية مفعلة';
-                    forceBtn.classList.remove('hidden');
-                    disconnectSec.classList.remove('hidden');
-                } else {
-                    headerBtn.className = 'p-2 sm:p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition flex items-center gap-1.5 text-sm font-bold';
-                    headerIcon.className = 'fa-solid fa-cloud';
-                    headerText.textContent = 'المزامنة';
-                    statusDot.className = 'w-3 h-3 rounded-full bg-slate-400';
-                    statusLabel.textContent = 'المزامنة غير مفعلة';
-                    statusSub.textContent = 'البيانات محفوظة على هذا الجهاز فقط';
-                    forceBtn.classList.add('hidden');
-                    disconnectSec.classList.add('hidden');
-                }
-            }
-
-            // استخراج معرف السحابة الفعلي سواء كان الكود يحتوي على المعرف أو مدمجاً فيه
-            function parseSyncIdParts(syncCode) {
-                const raw = sanitizeSyncCode(syncCode);
-                if (raw.includes('_')) {
-                    const idx = raw.indexOf('_');
-                    return { alias: raw.slice(0, idx), blobId: raw.slice(idx + 1).toLowerCase() };
-                }
-                return { alias: raw, blobId: getMappedBlobId(raw) };
-            }
-
-            async function pushToCloud(showNotification = false) {
-                if (!state.syncId) return false;
-                isSyncingNow = true;
-                updateSyncUI();
-
-                const payload = {
-                    transactions: state.transactions,
-                    categories: state.categories,
-                    payments: state.payments,
-                    activeCurrency: state.activeCurrency,
-                    lastUpdated: state.lastUpdated || Date.now()
-                };
-
-                try {
-                    const { alias, blobId } = parseSyncIdParts(state.syncId);
-
-                    if (blobId) {
-                        const res = await fetch(`${JSONBLOB_API}/${encodeURIComponent(blobId)}`, {
-                            method: 'PUT',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json'
-                            },
-                            body: JSON.stringify(payload)
-                        });
-                        isSyncingNow = false;
-                        updateSyncUI();
-                        if (res.ok) {
-                            if (showNotification) showToast(`تم رفع ${state.transactions.length} عملية إلى السحابة بنجاح`, 'success');
-                            return true;
-                        }
-                    }
-
-                    // إنشاء مساحة سحابية جديدة ودمج معرفها في كود المزامنة ليعمل على أي جهاز فوراً
-                    const createRes = await fetch(JSONBLOB_API, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json'
-                        },
-                        body: JSON.stringify(payload)
-                    });
-
-                    if (createRes.ok) {
-                        const loc = createRes.headers.get('Location') || createRes.headers.get('X-jsonblob') || '';
-                        const newBlobId = loc.split('/').pop();
-                        if (newBlobId) {
-                            const baseAlias = alias || 'WALLET';
-                            state.syncId = `${baseAlias}_${newBlobId.toUpperCase()}`;
-                            setMappedBlobId(state.syncId, newBlobId);
-                            saveState(true);
-                            isSyncingNow = false;
-                            updateSyncUI();
-                            if (showNotification) {
-                                showToast(`تم إنشاء كود المزامنة ورفع ${state.transactions.length} عملية! انسخ الكود الجديد للجهاز الآخر`, 'success');
-                            }
-                            return true;
-                        }
-                    }
-
-                    throw new Error('Failed to sync');
-                } catch (err) {
-                    isSyncingNow = false;
-                    updateSyncUI();
-                    if (showNotification) {
-                        showToast('تعذر الاتصال بالخادم السحابي، تأكد من اتصال الإنترنت', 'error');
-                    }
-                    return false;
-                }
-            }
-
-            async function pullFromCloud(isInitialConnect = false) {
-                if (!state.syncId) return;
-                isSyncingNow = true;
-                updateSyncUI();
-
-                try {
-                    const { blobId } = parseSyncIdParts(state.syncId);
-
-                    if (!blobId) {
-                        isSyncingNow = false;
-                        state.lastUpdated = Date.now();
-                        saveState(true);
-                        await pushToCloud(isInitialConnect);
-                        return;
-                    }
-
-                    const res = await fetch(`${JSONBLOB_API}/${encodeURIComponent(blobId)}`, {
-                        method: 'GET',
-                        headers: { 'Accept': 'application/json' },
-                        cache: 'no-store'
-                    });
-
-                    if (res.status === 404) {
-                        isSyncingNow = false;
-                        await pushToCloud(isInitialConnect);
-                        return;
-                    }
-
-                    if (res.ok) {
-                        const cloudData = await res.json();
-                        if (cloudData && Array.isArray(cloudData.transactions)) {
-                            const cloudUpdated = Number(cloudData.lastUpdated || 0);
-                            if (isInitialConnect) {
-                                // عند الربط لأول مرة: ندمج بيانات السحابة مع أي عمليات محلية جديدة
-                                const merged = mergeTransactionsLists(state.transactions, cloudData.transactions);
-                                const hasLocalAdditions = merged.length > cloudData.transactions.length;
-
-                                state.transactions = merged;
-                                if (Array.isArray(cloudData.categories) && cloudData.categories.length) {
-                                    state.categories = Array.from(new Set([...cloudData.categories, ...state.categories]));
-                                }
-                                if (Array.isArray(cloudData.payments) && cloudData.payments.length) {
-                                    state.payments = Array.from(new Set([...cloudData.payments, ...state.payments]));
-                                }
-                                if (cloudData.activeCurrency && cloudData.transactions.length > 0) {
-                                    state.activeCurrency = cloudData.activeCurrency;
-                                }
-                                state.lastUpdated = Math.max(cloudUpdated, Date.now());
-                                saveState(true);
-                                renderApp();
-
-                                if (hasLocalAdditions) {
-                                    await pushToCloud(false);
-                                }
-                                showToast(`تمت المزامنة بنجاح! إجمالي العمليات: ${state.transactions.length}`, 'success');
-                            } else if (cloudUpdated > state.lastUpdated) {
-                                state.transactions = cloudData.transactions;
-                                if (Array.isArray(cloudData.categories) && cloudData.categories.length) state.categories = cloudData.categories;
-                                if (Array.isArray(cloudData.payments) && cloudData.payments.length) state.payments = cloudData.payments;
-                                if (cloudData.activeCurrency) state.activeCurrency = cloudData.activeCurrency;
-                                state.lastUpdated = cloudUpdated;
-                                saveState(true);
-                                renderApp();
-                            }
-                        }
-                    }
-                } catch (err) {
-                    if (isInitialConnect) {
-                        showToast('تعذر جلب البيانات من السحابة، تأكد من صحة الكود والإنترنت', 'error');
-                    }
-                } finally {
-                    isSyncingNow = false;
-                    updateSyncUI();
-                }
-            }
-
-            function startAutoSyncLoop() {
-                if (syncIntervalTimer) clearInterval(syncIntervalTimer);
-                if (state.syncId) {
-                    pullFromCloud(false);
-                    syncIntervalTimer = setInterval(() => {
-                        if (state.syncId && !document.hidden) {
-                            pullFromCloud(false);
-                        }
-                    }, 10000);
                 }
             }
 
@@ -2239,16 +2085,34 @@
                 document.getElementById('btnCloseSyncModal').addEventListener('click', () => {
                     document.getElementById('syncModal').classList.add('hidden');
                 });
-                document.getElementById('btnGenerateSyncCode').addEventListener('click', () => {
-                    const code = generateRandomSyncCode();
-                    document.getElementById('syncCodeInput').value = code;
-                    showToast('تم توليد كود جديد، اضغط "تفعيل ومزامنة الكود" لحفظه ورفع بياناتك', 'success');
+                document.getElementById('btnGenerateSyncCode').addEventListener('click', async () => {
+                    const tokenVal = document.getElementById('syncTokenInput').value.trim();
+                    state.syncToken = tokenVal;
+                    isSyncingNow = true;
+                    updateSyncUI();
+                    try {
+                        const newId = await createNewCloudBucket();
+                        state.syncId = newId;
+                        state.lastUpdated = Date.now();
+                        isCloudVerified = true;
+                        saveState(true);
+                        document.getElementById('syncCodeInput').value = newId;
+                        updateSyncUI();
+                        startAutoSyncLoop();
+                        showToast(`تم إنشاء كود سحابي ورفع ${state.transactions.length} عملية! انسخ الكود للجهاز الآخر`, 'success');
+                    } catch (e) {
+                        isCloudVerified = false;
+                        showToast('تعذر إنشاء مساحة سحابية، تأكد من اتصال الإنترنت', 'error');
+                    } finally {
+                        isSyncingNow = false;
+                        updateSyncUI();
+                    }
                 });
                 document.getElementById('btnCopySyncCode').addEventListener('click', () => {
                     const input = document.getElementById('syncCodeInput');
                     const val = sanitizeSyncCode(input.value);
                     if (!val) {
-                        showToast('اكتب أو ولّد كود مزامنة أولاً', 'warning');
+                        showToast('اضغط "توليد كود جديد" أولاً للحصول على كود سحابي', 'warning');
                         return;
                     }
                     input.value = val;
@@ -2262,10 +2126,13 @@
                 });
                 document.getElementById('btnConnectSyncCode').addEventListener('click', async () => {
                     const input = document.getElementById('syncCodeInput');
+                    const tokenVal = document.getElementById('syncTokenInput').value.trim();
                     const cleanCode = sanitizeSyncCode(input.value);
-                    if (cleanCode.length < 4) {
-                        showToast('يرجى إدخال كود مزامنة صالح (4 أحرف أو أرقام على الأقل)', 'error');
-                        input.focus();
+                    state.syncToken = tokenVal;
+
+                    if (!cleanCode) {
+                        // إذا لم يكتب كوداً، ننشئ له كوداً جديداً ونرفع بياناته فوراً
+                        document.getElementById('btnGenerateSyncCode').click();
                         return;
                     }
                     input.value = cleanCode;
@@ -2281,6 +2148,7 @@
                 });
                 document.getElementById('btnDisconnectSync').addEventListener('click', () => {
                     state.syncId = '';
+                    isCloudVerified = false;
                     saveState(true);
                     if (syncIntervalTimer) clearInterval(syncIntervalTimer);
                     updateSyncUI();
