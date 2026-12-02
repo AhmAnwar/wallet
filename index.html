@@ -732,8 +732,8 @@
             };
 
             // خوادم تخزين سحابي JSON حقيقية تدعم CORS و PUT/POST بأي حجم بيانات
-            const NPOINT_API = 'https://api.npoint.io';
             const GITHUB_GIST_API = 'https://api.github.com/gists';
+            const EXTENDSCLASS_API = 'https://json.extendsclass.com/bin';
 
             const DEFAULT_CATEGORIES = [
                 'مصروف البيت',
@@ -968,7 +968,7 @@
                     lastUpdated: Date.now()
                 };
 
-                // 1. إذا وفّر المستخدم GitHub Token ننشئ Gist خاص به على GitHub مباشرة
+                // 1. إذا وفّر المستخدم GitHub Token ننشئ Gist خاص به على GitHub مباشرة (الأكثر استقراراً 100%)
                 if (state.syncToken) {
                     const res = await fetch(GITHUB_GIST_API, {
                         method: 'POST',
@@ -990,15 +990,15 @@
                     return data.id;
                 }
 
-                // 2. الوضع السريع بدون تسجيل: إنشاء سجل JSON على npoint.io
-                const res = await fetch(NPOINT_API, {
+                // 2. الوضع السريع بدون تسجيل: إنشاء سجل JSON على ExtendsClass JSON Storage
+                const res = await fetch(EXTENDSCLASS_API, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
-                if (!res.ok) throw new Error('nPoint Create Error ' + res.status);
+                if (!res.ok) throw new Error('Cloud Create Error ' + res.status);
                 const data = await res.json();
-                if (!data || !data.id) throw new Error('Invalid nPoint ID');
+                if (!data || !data.id) throw new Error('Invalid Cloud ID');
                 return data.id;
             }
 
@@ -1036,20 +1036,12 @@
                         });
                         if (!res.ok) throw new Error('GitHub PATCH ' + res.status);
                     } else {
-                        // تجربة PUT أولاً ثم POST احتياطياً لتحديث سجل npoint.io
-                        let res = await fetch(`${NPOINT_API}/${encodeURIComponent(state.syncId)}`, {
+                        const res = await fetch(`${EXTENDSCLASS_API}/${encodeURIComponent(state.syncId)}`, {
                             method: 'PUT',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify(payload)
                         });
-                        if (!res.ok) {
-                            res = await fetch(`${NPOINT_API}/${encodeURIComponent(state.syncId)}`, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify(payload)
-                            });
-                        }
-                        if (!res.ok) throw new Error('nPoint Update Error ' + res.status);
+                        if (!res.ok) throw new Error('Cloud Update Error ' + res.status);
                     }
 
                     isSyncingNow = false;
@@ -1064,7 +1056,7 @@
                     isCloudVerified = false;
                     updateSyncUI();
                     if (showNotification) {
-                        showToast('تعذر الاتصال بالخادم السحابي، تأكد من صحة الكود والإنترنت', 'error');
+                        showToast('تعذر الاتصال بالخادم السحابي، جرّب استخدام GitHub Token المضمون', 'error');
                     }
                     return false;
                 }
@@ -1091,11 +1083,11 @@
                         const fileContent = gist && gist.files && gist.files['wallet_data.json'] ? gist.files['wallet_data.json'].content : null;
                         if (fileContent) cloudData = JSON.parse(fileContent);
                     } else {
-                        const res = await fetch(`${NPOINT_API}/${encodeURIComponent(state.syncId)}?t=${Date.now()}`, {
+                        const res = await fetch(`${EXTENDSCLASS_API}/${encodeURIComponent(state.syncId)}?t=${Date.now()}`, {
                             method: 'GET',
                             cache: 'no-store'
                         });
-                        if (!res.ok) throw new Error('nPoint GET ' + res.status);
+                        if (!res.ok) throw new Error('Cloud GET ' + res.status);
                         cloudData = await res.json();
                     }
 
