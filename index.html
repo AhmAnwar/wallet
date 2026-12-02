@@ -42,10 +42,13 @@
         }
         button, select, input {
             touch-action: manipulation;
-        }
-        input[type="date"] {
             min-width: 0;
             max-width: 100%;
+        }
+        input[type="date"], input[type="file"] {
+            min-width: 0;
+            max-width: 100%;
+            width: 100%;
         }
         @keyframes pulse-ring {
             0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
@@ -473,8 +476,8 @@
     </main>
 
     <!-- نافذة تعديل عملية -->
-    <div id="editModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+    <div id="editModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl w-[94vw] max-w-md p-4 sm:p-6 shadow-2xl space-y-4 overflow-hidden">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
                     <i class="fa-solid fa-pen-to-square text-emerald-600"></i>
@@ -540,8 +543,8 @@
     </div>
 
     <!-- نافذة إدارة التصنيفات وطرق الدفع -->
-    <div id="settingsModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+    <div id="settingsModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl w-[94vw] max-w-lg p-4 sm:p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto overflow-x-hidden">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
                     <i class="fa-solid fa-sliders text-emerald-600"></i>
@@ -577,8 +580,8 @@
     </div>
 
     <!-- نافذة المزامنة السحابية بين الأجهزة -->
-    <div id="syncModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+    <div id="syncModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl w-[94vw] max-w-md p-4 sm:p-6 shadow-2xl space-y-4 overflow-hidden">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
                     <i class="fa-solid fa-arrows-rotate text-emerald-600"></i>
@@ -635,8 +638,8 @@
     </div>
 
     <!-- نافذة النسخ الاحتياطي وإدارة البيانات -->
-    <div id="backupModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+    <div id="backupModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl w-[94vw] max-w-md p-4 sm:p-6 shadow-2xl space-y-4 overflow-hidden">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
                     <i class="fa-solid fa-database text-emerald-600"></i>
